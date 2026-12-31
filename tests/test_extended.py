@@ -194,8 +194,15 @@ def test_smooth_against_pykalman_multidimensional():
         jacobian_H=jacobian_H,
     )
 
+    ekf.filter(Z=Z, U=U)
+    filter_gains = ekf.kalman_gains.copy()
+    assert len(filter_gains) == len(Z)
+
     expected_states, expected_covariances = pkf.smooth(Z)
     obtained_states, obtained_covariances = ekf.smooth(Z=Z, U=U)
+
+    assert len(ekf.kalman_gains) == len(Z)
+    np.testing.assert_allclose(ekf.kalman_gains, filter_gains)
 
     np.testing.assert_allclose(obtained_states, expected_states, rtol=1e-10)
     np.testing.assert_allclose(obtained_covariances, expected_covariances, rtol=1e-10)
