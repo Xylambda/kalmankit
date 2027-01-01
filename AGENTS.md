@@ -15,7 +15,6 @@ the matrix of a function's first derivatives.
 | `src/kalmankit/extended.py` | `ExtendedKalmanFilter` and extended RTS smoother |
 | `src/kalmankit/utils.py` | Helpers for optional control arrays |
 | `tests/` | Formula checks, filter and smoother checks, reference comparisons |
-| `benchmarks/` | Reproducible speed measurements and raw results |
 | `examples/` | Moving average, market beta, pendulum, and smoothing examples |
 | `docs/source/` | Sphinx documentation and API pages; Furo theme |
 | `pyproject.toml` | Package metadata, dependencies, extras, and tool settings |
@@ -54,6 +53,9 @@ the matrix of a function's first derivatives.
   Run `uv sync --all-extras --locked` after pulling dependency changes.
 - Declare dependencies in `pyproject.toml` and update `uv.lock` with `uv lock`
   when changing them. Commit the lockfile. Never commit `.venv`.
+- Keep the root `benchmarks/` directory local and ignored. Never force-add its
+  runner or raw results. Publish benchmark plots, tables, and methodology in
+  `docs/source/`; the root benchmark directory is absent from fresh clones.
 - NumPy is the only runtime dependency. Import it directly where needed.
   There is no backend abstraction, automatic differentiation, or PyTorch API.
 - Keep Matplotlib optional and confined to examples or plotting tools.
@@ -120,7 +122,7 @@ the matrix of a function's first derivatives.
   Where relevant, check multidimensional states and observations, non-diagonal
   covariances, time-varying matrices, controls, and the EKF's linear limit.
 - Format changed Python paths with `uv run --no-sync black -l 88 <paths>` and check imports
-  with `uv run --no-sync isort --check-only <paths>`. Run `uv run --no-sync flake8 src tests examples benchmarks`, matching
+  with `uv run --no-sync isort --check-only <paths>`. Run `uv run --no-sync flake8 src tests examples`, matching
   the lint environment in `tox.ini`. Ruff and unref are not configured here.
 - Rebuild HTML after documentation, theme, or documented API changes:
   `uv run --no-sync sphinx-build -W -b html docs/source docs/build/html`. Keep the Furo theme.
@@ -130,10 +132,12 @@ the matrix of a function's first derivatives.
   and `uv run --no-sync python -m twine check dist/*`.
 - Tox is optional for checking separate Python environments. Launch it through
   `uv run --no-sync tox`; its matrix covers Python 3.8 through 3.13.
-- After numerical implementation or profiling changes, rerun
-  `uv run --no-sync python benchmarks/run.py`. Commit the updated raw results,
-  plots, and generated table. Update `docs/source/benchmarks.rst` when the
-  workload or reference settings change; keep the README benchmark link current.
+- After numerical implementation or profiling changes, rerun the local
+  benchmark runner when available: `uv run --no-sync python benchmarks/run.py`.
+  Keep the runner and raw results ignored. Commit updated documentation plots,
+  tables, and environment records. Update `docs/source/benchmarks.rst` when
+  the workload or reference settings change; keep the README link current.
+  If the local runner is absent, report that benchmarks could not be rerun.
 - Compare equivalent inputs, float64 arrays, dimensions, and thread settings.
   Warm up, repeat measurements, and explain what is timed. The EKF comparison
   uses a linear model because pykalman has no EKF; do not describe it as a

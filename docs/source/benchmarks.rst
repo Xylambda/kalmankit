@@ -116,27 +116,28 @@ Reference environment
 
 .. include:: _generated/benchmark-environment.rst
 
-The :download:`raw JSON measurements <../../benchmarks/results.json>` contain
-every sample, package versions, NumPy build information, thread settings,
-and agreement errors. The :download:`PDF figure <_static/benchmarks/filter-speed.pdf>`
-is suitable for inclusion in a report.
+The :download:`PDF figure <_static/benchmarks/filter-speed.pdf>` is suitable
+for inclusion in a report.
 
-Reproduce the measurements
---------------------------
+Local benchmark files
+---------------------
 
-Install `uv <https://docs.astral.sh/uv/getting-started/installation/>`_, then
-run these commands from the repository root:
+The benchmark runner and raw timing samples live in the local, ignored
+``benchmarks/`` directory. They are not distributed with the repository or
+the documentation. Fresh clones contain the published figures, median times,
+environment record, and methodology on this page, but cannot rerun the
+measurements without the local runner.
+
+The reference settings are state sizes 1, 2, 4, 8, 16, 32, and 64 at 256
+observations; then 64, 256, 1024, and 4096 observations at state size four.
+
+Build this page
+---------------
+
+Run these commands from the repository root:
 
 .. code-block:: bash
 
    uv sync --all-extras --locked
    source .venv/bin/activate
-   uv run --no-sync python benchmarks/run.py
    uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
-
-The :download:`benchmark script <../../benchmarks/run.py>` regenerates
-``benchmarks/results.json``, the SVG, PDF, and PNG figures, and the included tables
-and environment record. The defaults are the reference settings: state sizes
-1, 2, 4, 8, 16, 32, and 64 at 256 observations; then 64, 256, 1024, and 4096
-observations at state size four. To collect more samples, pass
-``--repeats 21 --warmups 3``. Rerunning replaces the stored reference results.

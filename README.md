@@ -51,7 +51,7 @@ Run these commands from the repository root:
 
 ```bash
 uv run --no-sync python -m pytest -v tests
-uv run --no-sync flake8 src tests examples benchmarks
+uv run --no-sync flake8 src tests examples
 uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 ```
 
@@ -76,11 +76,12 @@ uv run --no-sync python examples/constant_velocity_smoothing.py
 The [benchmark guide](https://xylambda.github.io/kalmankit/benchmarks.html)
 compares standard and extended filtering with pykalman on the same linear
 model. It shows runtime as state dimension and sequence length grow, with
-raw measurements and the full method in [the source page](docs/source/benchmarks.rst).
-Reproduce the figures and tables with:
+plots, measured times, and the full method in
+[the source page](docs/source/benchmarks.rst). The benchmark runner and raw
+samples stay in the local, ignored `benchmarks/` directory.
+Build the documentation with:
 
 ```bash
-uv run --no-sync python benchmarks/run.py
 uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 ```
 

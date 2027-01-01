@@ -12,6 +12,7 @@
 *.spec
 *~
 .Python
+/benchmarks/
 .venv/
 .uv-cache/
 .cache

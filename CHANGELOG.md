@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the agent guide for kalmankit's filters, smoothing, and tooling.
 - Consolidated the API documentation navigation and fixed citation references
   so the HTML documentation builds with warnings treated as errors.
+- Kept the benchmark runner and raw samples local and ignored. Published
+  plots, tables, and methodology remain in the documentation.
 
 ## [2.0.1]
 
