@@ -52,6 +52,8 @@ class ExtendedKalmanFilter:
     are drawn from a normal distribution, which will cause the Extended Kalman
     Filter to behave as a standard Kalman Filter.
 
+    See [1]_, [2]_, [3]_, and [4]_ for background and notation.
+
     Parameters
     ----------
     xk : numpy.ndarray

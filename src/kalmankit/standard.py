@@ -40,7 +40,7 @@ class KalmanFilter:
         \hat{x}_{k} = \hat{x}_{k}^{-} + K_k (z_k - H_{k} \hat{x}_{k}^{-}) \\
         P_k = (I - K_k H) P_{k}^{-}
 
-    See 2nd and 3rd references to understand notation.
+    See [1]_, [2]_, [3]_, [4]_, and [5]_ for background and notation.
 
     Parameters
     ----------

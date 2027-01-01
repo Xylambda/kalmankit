@@ -2,42 +2,54 @@
 Installation
 ============
 
-Standard installation
----------------------
+Using the library
+-----------------
 
-The easiest way to install `kalmankit` is through pip:
+Install `uv <https://docs.astral.sh/uv/getting-started/installation/>`_,
+then create and activate a local environment:
 
 .. code-block:: bash
 
-   pip install kalmankit
+   uv venv .venv
+   source .venv/bin/activate
+   uv pip install --python .venv/bin/python kalmankit
 
 Developer installation
 ----------------------
 
-If you intend to use the library as a developer, you should clone the
-repository and then install the library as an editable with the development
-extra:
+Clone the repository and install all optional dependencies from its lockfile:
 
 .. code-block:: bash
 
    git clone https://github.com/Xylambda/kalmankit.git
-   pip install -e "kalmankit/.[dev]"
+   cd kalmankit
+   uv sync --all-extras --locked
+   source .venv/bin/activate
 
-Optional dependency groups are also available for narrower workflows:
+Run commands from the repository root. ``uv run --no-sync`` selects the local
+``.venv`` even when the shell is not activated. Activate it in each new shell
+when running Python directly. After pulling dependency changes, run
+``uv sync --all-extras --locked`` again.
 
-.. code-block:: bash
-
-   pip install -e ".[test]"
-   pip install -e ".[docs]"
-   pip install -e ".[examples]"
-
-
-Running tests
--------------
-The library makes use of `pytest` to develop the testing framework. Any
-combination of commands that use the aforementioned library can be used. For
-example:
+For a narrower environment, select the extra you need instead of all extras:
 
 .. code-block:: bash
 
-   python -m pytest -vv tests --color=yes
+   uv sync --locked --extra test
+   uv sync --locked --extra docs
+   uv sync --locked --extra examples
+   uv sync --locked --extra benchmark
+
+Each sync replaces the selected optional dependencies. Use ``--all-extras``
+when working across tests, documentation, examples, and benchmarks.
+
+Running checks
+--------------
+
+.. code-block:: bash
+
+   uv run --no-sync python -m pytest -v tests
+   uv run --no-sync flake8 src tests examples benchmarks
+   uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
+
+See :doc:`benchmarks` for the shared filtering workload and its measurements.

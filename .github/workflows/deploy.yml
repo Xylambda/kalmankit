@@ -18,12 +18,15 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-          cache: pip
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.15"
+          enable-cache: true
       - name: Build distributions
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install build
-          python -I -m build
+          uv sync --locked --extra dev --python 3.13
+          uv run --no-sync python -I -m build --no-isolation
       - name: Store distributions
         uses: actions/upload-artifact@v4
         with:

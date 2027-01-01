@@ -1,13 +1,10 @@
-.. This file has been created by automatically.
-
-.. currentmodule:: kalmankit
-
 =============
 API reference
 =============
 
-.. autosummary::
-   :toctree: _autosummary
+.. toctree::
+   :maxdepth: 1
 
    kalmankit.standard
    kalmankit.extended
+   kalmankit.utils

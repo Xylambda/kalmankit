@@ -28,6 +28,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added reproducible filtering benchmarks across state dimensions and sequence
+  lengths, with raw timings, vector plots, and a documentation page.
+- Added a benchmark extra for Matplotlib, pykalman, and thread control.
+
+### Changed
+
+- Standardized development, documentation, and CI commands on uv environments
+  and committed a dependency lockfile.
+- Replaced the pykalman-bardo test reference with upstream pykalman.
+- Updated the agent guide for kalmankit's filters, smoothing, and tooling.
+- Consolidated the API documentation navigation and fixed citation references
+  so the HTML documentation builds with warnings treated as errors.
+- Kept the benchmark runner and raw samples local and ignored. Published
+  plots, tables, and methodology remain in the documentation.
+
+## [2.0.1]
+
+### Changed
+
+- Changed internal list of Kalman objects so it resets when calling `filter`.
+
 ## [2.0.0]
 
 ### Added
