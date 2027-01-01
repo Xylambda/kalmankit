@@ -121,3 +121,11 @@ select = ["E4", "E7", "E9", "F", "W"]
 python = ".venv"
 cache-dir = ".cache/unref"
 exclude = ["versioneer.py", "src/kalmankit/_version.py"]
+
+[tool.uv]
+# retain older Python support while applying the requested dependency floors.
+constraint-dependencies = [
+  "virtualenv>=21.14.13; python_version >= '3.9'",
+  "cryptography>=50.0.0; python_full_version >= '3.9.2'",
+  "urllib3>=2.8.0; python_version >= '3.10'",
+]

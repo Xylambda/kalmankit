@@ -18,14 +18,50 @@ functions and Jacobians can have very different costs.
 Results
 -------
 
-.. figure:: _static/benchmarks/filter-speed.svg
-   :alt: Median filtering runtime against state dimension and observation count
+Each filter has its own figure. Lines show median runtime; shaded bands span
+the 25th to 75th percentiles of nine timed passes. Both axes use logarithmic
+scales. Lower is faster. The figures use serif text and mathematical labels,
+with vector output and no external LaTeX installation.
+
+Standard Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~
+
+Both libraries apply the standard Kalman equations to the shared linear model.
+
+.. figure:: _static/benchmarks/standard-speed.svg
+   :alt: Standard Kalman filter runtime versus pykalman across state sizes and sequence lengths
    :width: 100%
 
-   Lines show median runtime. Shaded bands span the 25th to 75th percentiles
-   of nine timed passes. Both axes use logarithmic scales. Lower is faster.
-   The plots use serif text and mathematical labels, with vector output and
-   no external LaTeX installation.
+   Standard filtering: kalmankit versus pykalman.
+
+Extended Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~
+
+kalmankit's extended filter receives the same linear model as functions and
+exact Jacobians. Its reference is pykalman's standard filter, which solves
+this particular model exactly. This comparison measures the EKF's linear
+limit, rather than performance on a nonlinear model.
+
+.. figure:: _static/benchmarks/extended-speed.svg
+   :alt: Extended Kalman filter runtime versus pykalman's standard filter on the same linear model
+   :width: 100%
+
+   Extended filtering: kalmankit EKF versus the pykalman KF linear reference.
+
+Unscented Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Both libraries use additive unscented filters with matching sigma-point
+settings and the same model functions.
+
+.. figure:: _static/benchmarks/unscented-speed.svg
+   :alt: Unscented Kalman filter runtime versus pykalman across state sizes and sequence lengths
+   :width: 100%
+
+   Unscented filtering: kalmankit versus pykalman's additive UKF.
+
+Median times
+~~~~~~~~~~~~
 
 .. include:: _generated/benchmark-table.rst
 
@@ -127,8 +163,10 @@ Reference environment
 
 .. include:: _generated/benchmark-environment.rst
 
-The :download:`PDF figure <_static/benchmarks/filter-speed.pdf>` is suitable
-for inclusion in a report.
+Download the vector figures for reports:
+:download:`standard <_static/benchmarks/standard-speed.pdf>`,
+:download:`extended <_static/benchmarks/extended-speed.pdf>`, and
+:download:`unscented <_static/benchmarks/unscented-speed.pdf>`.
 
 Local benchmark files
 ---------------------

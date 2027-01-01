@@ -44,6 +44,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Split the benchmark results into separate standard, extended, and unscented
+  figures, each paired with its pykalman reference. Refreshed all timings.
+- Applied the requested Dependabot version floors for virtualenv, cryptography,
+  and urllib3 wherever their Python requirements allow them. Kept newer locked
+  releases and compatible fallbacks for older supported Python versions.
+
 - Standardized source formatting on Black at 79 columns. Added Ruff and unref
   to development dependencies and checks, with settings in `pyproject.toml`.
 - Replaced the quickstart with runnable, seeded tutorials for standard,
