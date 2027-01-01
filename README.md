@@ -19,6 +19,12 @@ filter will output the best possible estimate of the signal's true state.
 guarantee the optimal estimate. It works by linearizing the function locally
 using the Jacobian matrix.
 
+* **Unscented Kalman Filter**: handles nonlinear systems without Jacobians.
+It follows representative states, called sigma points, through the model.
+It supports additive Gaussian noise and provides unscented RTS smoothing.
+See the [unscented guide](https://xylambda.github.io/kalmankit/kalmankit.unscented.html)
+for the point generator, transform, and filter API.
+
 
 ## Installation
 
@@ -36,10 +42,11 @@ For development, clone the repository and install all optional dependencies:
 ```bash
 git clone https://github.com/Xylambda/kalmankit.git
 cd kalmankit
-uv sync --all-extras --locked
+uv sync --all-extras --locked --python 3.12
 source .venv/bin/activate
 ```
 
+Development checks need Python 3.11 or newer because unref requires it.
 The environment lives in `.venv`. Activate it in each new shell, or use the
 `uv run --no-sync` commands below, which select it automatically. After pulling
 dependency changes, run `uv sync --all-extras --locked` again. The lockfile
@@ -51,19 +58,23 @@ Run these commands from the repository root:
 
 ```bash
 uv run --no-sync python -m pytest -v tests
-uv run --no-sync flake8 src tests examples
+uv run --no-sync black -l 79 src
+uv run --no-sync ruff check src tests examples
+uv run --no-sync unref check
 uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 ```
 
 ## Usage
 
-The library provides five runnable examples:
+The library provides seven runnable examples:
 
 1. [Moving average](examples/moving_average.py)
 2. [Market beta estimation](examples/market_beta.py)
 3. [Pendulum estimation with EKF](examples/pendulum.py)
 4. [Standard RTS smoothing for constant-velocity tracking](examples/constant_velocity_smoothing.py)
 5. [Extended RTS smoothing for a nonlinear pendulum](examples/pendulum_smoothing.py)
+6. [Unscented filtering and smoothing for a pendulum](examples/unscented_pendulum.py)
+7. [Step-by-step quickstart for all three filters](examples/quickstart.py)
 
 The development setup includes their plotting dependencies. For example:
 
@@ -74,7 +85,7 @@ uv run --no-sync python examples/constant_velocity_smoothing.py
 ## Benchmarks
 
 The [benchmark guide](https://xylambda.github.io/kalmankit/benchmarks.html)
-compares standard and extended filtering with pykalman on the same linear
+compares standard, extended, and unscented filtering with pykalman on the same linear
 model. It shows runtime as state dimension and sequence length grow, with
 plots, measured times, and the full method in
 [the source page](docs/source/benchmarks.rst). The benchmark runner and raw

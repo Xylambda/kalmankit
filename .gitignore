@@ -15,6 +15,7 @@
 /benchmarks/
 .venv/
 .uv-cache/
+.ruff_cache/
 .cache
 .coverage
 .coverage.*

@@ -206,3 +206,31 @@ def test_smooth_against_pykalman_multidimensional():
 
     np.testing.assert_allclose(obtained_states, expected_states, rtol=1e-10)
     np.testing.assert_allclose(obtained_covariances, expected_covariances, rtol=1e-10)
+
+
+def test_invalid_batch_inputs():
+    import pytest
+
+    def make_filter():
+        return ExtendedKalmanFilter(
+            np.zeros(1),
+            np.eye(1),
+            np.zeros(3),
+            np.ones(3),
+            lambda x, u: x,
+            lambda x: x,
+            lambda x, u: np.eye(1),
+            lambda x: np.eye(1),
+        )
+
+    for name in ("Q", "R"):
+        kf = make_filter()
+        setattr(kf, name, getattr(kf, name)[:-1])
+        with pytest.raises(ValueError, match=f"{name} must have the same time length"):
+            kf.filter(np.zeros(3))
+    with pytest.raises(ValueError, match="U must have the same time length"):
+        make_filter().filter(np.zeros(3), np.zeros((2, 1)))
+    with pytest.raises(ValueError, match="Z must have shape"):
+        make_filter().filter(np.zeros((3, 1, 1)))
+    with pytest.raises(ValueError, match="at least one observation"):
+        make_filter().smooth(np.empty(0))

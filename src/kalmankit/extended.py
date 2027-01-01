@@ -4,7 +4,11 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from kalmankit.utils import check_none_and_broadcast
+from kalmankit.utils import (
+    _smooth_update,
+    _validate_batch_inputs,
+    check_none_and_broadcast,
+)
 
 __all__ = ["ExtendedKalmanFilter"]
 
@@ -272,7 +276,15 @@ class ExtendedKalmanFilter:
         errors : list of numpy.ndarray
             A posteriori estimate error covariances for each time step
             :math:`k`.
+
+        Raises
+        ------
+        ValueError
+            If observations have invalid dimensions or nonfinite values, or
+            model and control sequences have different time lengths.
         """
+        _validate_batch_inputs(Z, U, Q=self.Q, R=self.R)
+
         # mean and covariance array allocation
         states = np.zeros((len(Z), self.state_size))
         errors = np.zeros((len(Z), self.state_size, self.state_size))
@@ -314,23 +326,24 @@ class ExtendedKalmanFilter:
     ) -> Tuple[np.ndarray, np.ndarray]:
         r"""Extended Rauch-Tung-Striebel (RTS) smoother.
 
-        The smoothing process refines the estimates in the light of new data.
-        Formally, for each time step :math:`k`, the extended smoothing process
-        can be described as
+        The forward pass calls :meth:`filter`. Each backward step calls
+        :meth:`predict` for the transition into observation ``k+1`` and then
+        applies the shared RTS correction in
+        :func:`kalmankit.utils._smooth_update`.
+
+        Evaluate the transition Jacobian at the filtered state :math:`x_k`
+        and control :math:`u_{k+1}`. For filtered covariance :math:`P_k`,
+        the cross covariance is
 
         .. math::
 
-            x_{k+1}^{-} = f(x_{k}, u_{k}) \\
-            P_{k+1}^{-} = A_{k} P_{k} A_{k}^{T} + Q_{k} \\
-            G_{k} = P_{k} A_{k}^{T} \left( P_{k+1}^{-} \right)^{-1} \\
-            x_{k}^{s} = x_{k}+G_{k} \left( x_{k+1}^{s} - x_{k+1}^{-} \right) \\
-            P_{k}^{s} = P_{k} + G_{k} \left( P_{k+1}^{s} - P_{k+1}^{-}
-            \right) G_{k}^{T}
+            A_{k+1} &= \left.\frac{\partial f(x,u_{k+1})}{\partial x}
+                \right|_{x=x_k}, \\
+            C_k &= P_k A_{k+1}^{T}.
 
-        with :math:`A_{k} = \frac{\partial f}{x}` evaluated at the filtered
-        mean :math:`x_{k}` and control-input :math:`u_{k}`. This smoother is
-        the nonlinear extension of the RTS smoother: if :math:`f` and
-        :math:`h` are linear, the result is the standard RTS smoother.
+        Prediction and smoothing use ``Q[k+1]`` and ``U[k+1]``. If the
+        transition and observation functions are linear, this becomes the
+        standard RTS smoother.
 
         Parameters
         ----------
@@ -341,45 +354,40 @@ class ExtendedKalmanFilter:
 
         Returns
         -------
-        xk_smooth : list of numpy.ndarray
+        xk_smooth : numpy.ndarray
             Smoothed means for each time step :math:`k`.
-        Pk_smooth : list of numpy.ndarray
+        Pk_smooth : numpy.ndarray
             Smoothed error covariances for each time step :math:`k`.
+
+        Raises
+        ------
+        ValueError
+            If observations are empty or batch filtering inputs are invalid.
         """
-        # filtering process to get posteriors
+        if len(Z) == 0:
+            raise ValueError("smoothing requires at least one observation")
+
         x_est, P_est = self.filter(Z=Z, U=U)
+        xk_smooth, Pk_smooth = x_est.copy(), P_est.copy()
 
-        # mean and covariance array allocation
-        xk_smooth = np.zeros((len(Z), self.state_size))
-        Pk_smooth = np.zeros((len(Z), self.state_size, self.state_size))
-
-        # smooth initialization
-        xk_smooth[-1] = x_est[-1]
-        Pk_smooth[-1] = P_est[-1]
-
-        # to avoid the filter failing
         U = check_none_and_broadcast(U, Z)
-        Q = self.Q
 
-        predict_func = self.predict
-
-        n_obs = len(Z)
-        for k in range(n_obs - 2, -1, -1):
-            # select appropiate parameters for each time step
-            Qk = Q[k + 1]
+        for k in range(len(Z) - 2, -1, -1):
             uk = U[k + 1]
-            Pk = P_est[k]
-            xk = x_est[k]
+            xk_prior, Pk_prior = self.predict(
+                xk=x_est[k], uk=uk, Pk=P_est[k], Qk=self.Q[k + 1]
+            )
 
-            # predicted mean and covariance
-            xk_ahead, Pk_ahead = predict_func(xk=xk, uk=uk, Pk=Pk, Qk=Qk)
+            Ak = self.jacobian_A(x_est[k], uk)
 
-            # jacobian of f with respect to x evaluated at xk
-            Ak = self.jacobian_A(xk, uk)
-
-            # smooth process
-            Kk = np.linalg.solve(Pk_ahead.T, (Pk @ Ak.T).T).T
-            xk_smooth[k] = x_est[k] + Kk @ (xk_smooth[k + 1] - xk_ahead)
-            Pk_smooth[k] = P_est[k] + Kk @ ((Pk_smooth[k + 1] - Pk_ahead) @ Kk.T)
+            xk_smooth[k], Pk_smooth[k] = _smooth_update(
+                x_est[k],
+                P_est[k],
+                xk_prior,
+                Pk_prior,
+                xk_smooth[k + 1],
+                Pk_smooth[k + 1],
+                P_est[k] @ Ak.T,
+            )
 
         return xk_smooth, Pk_smooth

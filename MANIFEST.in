@@ -1,7 +1,6 @@
 include pyproject.toml
 include versioneer.py
 include src/kalmankit/_version.py
-include .flake8
 
 # Include the README
 include *.md
