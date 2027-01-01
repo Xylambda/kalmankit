@@ -69,7 +69,8 @@ class KalmanFilter:
         Identity matrix :math:`(n x n)`. This attribute is not accessible by
         the user.
     kalman_gains : list of numpy.ndarray
-        The list of computed Kalman gains.
+        Kalman gains from the latest filtering pass, including a pass
+        run by ``smooth``.
 
     Returns
     -------
@@ -286,6 +287,9 @@ class KalmanFilter:
         U = check_none_and_broadcast(U, Z)
         predict_func = self.predict
         update_func = self.update
+
+        # Each pass starts from the initial state and has its own gain history.
+        self.kalman_gains = []
 
         # feedback-control loop
         _iterable = zip(self.A, self.H, self.B, U, Z, self.Q, self.R)

@@ -247,8 +247,14 @@ def test_filter_and_smooth_against_pykalman_multidimensional():
     np.testing.assert_allclose(obtained_states, expected_states, rtol=1e-10)
     np.testing.assert_allclose(obtained_covariances, expected_covariances, rtol=1e-10)
 
+    filter_gains = kf.kalman_gains.copy()
+    assert len(filter_gains) == len(Z)
+
     expected_states, expected_covariances = pkf.smooth(Z)
     obtained_states, obtained_covariances = kf.smooth(Z=Z, U=U)
+
+    assert len(kf.kalman_gains) == len(Z)
+    np.testing.assert_allclose(kf.kalman_gains, filter_gains)
 
     np.testing.assert_allclose(obtained_states, expected_states, rtol=1e-10)
     np.testing.assert_allclose(obtained_covariances, expected_covariances, rtol=1e-10)
