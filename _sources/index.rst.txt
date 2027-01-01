@@ -1,7 +1,7 @@
 kalmankit
 =========
 Welcome to `kalmankit` library docs. This packages provides a multidimensional
-implementation of the standard and extended Kalman filter algorithms using
+implementation of standard, extended, and unscented Kalman filtering using
 NumPy.
 
 The Kalman filter is an optimal estimation algorithm: it estimates the true 

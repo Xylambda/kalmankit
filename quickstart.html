@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Filtering benchmarks" href="benchmarks.html"><link rel="prev" title="Installation" href="install.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Quick Start - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>Quickstart - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -172,7 +172,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -193,11 +193,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quick Start</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -234,120 +235,359 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="quick-start">
-<h1>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">¶</a></h1>
-<p>Welcome to <cite>kalmankit</cite> docs. This library implements a multidimensional
-Kalman Filter using NumPy.</p>
-<p>The current version of the library supports the standard and extended Kalman
-Filter. To use them, one has to import the library and configure correctly the
-filter  parameters. Make sure the parameters configuration is correct or the
-filter will not work properly.</p>
-<p>We review in this page the basic usage of kalmankit library. We are going to
-define a Kalman Filter to act as a weighted moving average. For this example we
-will create a noisy sine wave function to generate noisy observations:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanFilter</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">generate_func</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">var</span><span class="p">):</span>
-<span class="gp">... </span><span class="w">    </span><span class="sd">"""</span>
-<span class="gp">... </span><span class="sd">    Generate a noisy sine wave function</span>
-<span class="gp">...</span>
-<span class="gp">... </span><span class="sd">    Parameters</span>
-<span class="gp">... </span><span class="sd">    ----------</span>
-<span class="gp">... </span><span class="sd">    start : int</span>
-<span class="gp">... </span><span class="sd">        Initial X value.</span>
-<span class="gp">... </span><span class="sd">    end : int</span>
-<span class="gp">... </span><span class="sd">        Final X value.</span>
-<span class="gp">... </span><span class="sd">    step : float or int</span>
-<span class="gp">... </span><span class="sd">        Space between values.</span>
-<span class="gp">... </span><span class="sd">    beta : float or int</span>
-<span class="gp">... </span><span class="sd">        Slope of the sine wave.</span>
-<span class="gp">... </span><span class="sd">    var : float or int</span>
-<span class="gp">... </span><span class="sd">        Noise variance.</span>
-<span class="gp">...</span>
-<span class="gp">... </span><span class="sd">    Returns</span>
-<span class="gp">... </span><span class="sd">    -------</span>
-<span class="gp">... </span><span class="sd">    out : numpy.array</span>
-<span class="gp">... </span><span class="sd">        Noisy sine wave.</span>
-<span class="gp">... </span><span class="sd">    """</span>
-<span class="gp">... </span>    <span class="n">_space</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">)</span>
-<span class="gp">... </span>    <span class="n">_sin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">_space</span><span class="p">)</span>
-<span class="gp">...</span>
-<span class="gp">... </span>    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-<span class="gp">... </span>        <span class="p">[</span><span class="n">beta</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">var</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">_space</span><span class="p">))]</span>
-<span class="gp">... </span>    <span class="p">)</span>
-<span class="gp">... </span>    <span class="n">out</span> <span class="o">+=</span> <span class="n">_sin</span>
-<span class="gp">... </span>    <span class="k">return</span> <span class="n">out</span>
+          <section id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
+<p>Imagine watching a thermometer. Its readings move a little even when the room
+stays at the same temperature. We would like to estimate the temperature,
+rather than follow every small movement of the sensor.</p>
+<p>A Kalman filter brings together two sources of information: a prediction
+from a model and a new observation. Its covariance records how uncertain
+that estimate is. A larger covariance means a wider range of plausible
+states. In one dimension, covariance is simply variance, the square of a
+standard deviation.</p>
+<p>We will start with a linear model, then introduce a curved model and explore
+two ways to follow it. Every section builds on the one before it. The complete
+<a class="reference download internal" download="" href="_downloads/2659b4d1039ad07bc1a3d3d930d25e02/quickstart.py"><code class="xref download docutils literal notranslate"><span class="pre">runnable</span> <span class="pre">example</span></code></a> contains all steps
+in order. After the <a class="reference internal" href="install.html"><span class="doc">developer setup</span></a>, run it with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>python<span class="w"> </span>examples/quickstart.py
 </pre></div>
 </div>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span> <span class="o">=</span> <span class="n">generate_func</span><span class="p">(</span><span class="n">start</span><span class="o">=-</span><span class="mi">10</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<section id="standard-kalman-filter-a-steady-temperature">
+<h2>Standard Kalman filter: a steady temperature<a class="headerlink" href="#standard-kalman-filter-a-steady-temperature" title="Link to this heading">¶</a></h2>
+<section id="describe-what-we-can-observe">
+<h3>1. Describe what we can observe<a class="headerlink" href="#describe-what-we-can-observe" title="Link to this heading">¶</a></h3>
+<p>Our state has one number: the room temperature. We receive four noisy readings.
+Each row represents one time step; each column represents one observed
+quantity. We keep that second axis even though there is only one sensor.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanFilter</span>
+
+<span class="c1"># standard observations</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">19.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">20.4</span><span class="p">],</span> <span class="p">[</span><span class="mf">19.9</span><span class="p">],</span> <span class="p">[</span><span class="mf">20.2</span><span class="p">]])</span>
+<span class="n">T</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
 </pre></div>
 </div>
-<p>Now we can define our filter and its parameters. The <span class="math notranslate nohighlight">\(A\)</span> matrix
-represents the transition matrix; it is the state-transition model we use to
-relate the state at time <span class="math notranslate nohighlight">\(k-1\)</span> with the state at time <span class="math notranslate nohighlight">\(k\)</span>. Because
-we want to model a martingale, the next state should be set to be the current
-state (plus some noise that is added in the filter).</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span><span class="mi">1</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="c1"># transition matrix</span>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(4, 1)
 </pre></div>
 </div>
-<p>Notice how we expanded the dimensions of the matrix to get a 1x1 matrix in each
-time step</p>
-<p>The <span class="math notranslate nohighlight">\(B\)</span> matrix represents the control-input model. We will not use any
-of the control settings of the filter, so we are going to set them as <cite>None</cite>.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">B</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">U</span> <span class="o">=</span> <span class="kc">None</span>
+<p>There are four times and one observation at each time. This explicit shape
+will also work when we later add more state variables or sensors.</p>
+</section>
+<section id="give-the-filter-a-model">
+<h3>2. Give the filter a model<a class="headerlink" href="#give-the-filter-a-model" title="Link to this heading">¶</a></h3>
+<p>Between observations, we expect the temperature to stay close to its previous
+value. The sensor measures that temperature directly. Our model is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x_k = x_{k-1} + q_k, \qquad z_k = x_k + r_k.\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(x_k\)</span> is temperature and <span class="math notranslate nohighlight">\(z_k\)</span> is a sensor reading. The process
+noise <span class="math notranslate nohighlight">\(q_k\)</span> allows small changes in the room. Measurement noise
+<span class="math notranslate nohighlight">\(r_k\)</span> describes the sensor’s uncertainty. Both have mean zero.</p>
+<p>The transition matrix <code class="docutils literal notranslate"><span class="pre">A</span></code> and observation matrix <code class="docutils literal notranslate"><span class="pre">H</span></code> are therefore both
+one. <code class="docutils literal notranslate"><span class="pre">Q</span></code> and <code class="docutils literal notranslate"><span class="pre">R</span></code> hold the noise variances. We assume a sensor standard
+deviation of 0.3 degrees, so its variance is <span class="math notranslate nohighlight">\(0.3^2=0.09\)</span>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.3</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
 </pre></div>
 </div>
-<p>The last model we have to define is the observation model, which maps the true
-state space into the observed space. Because we want a 1 to 1 relationship, the
-model will be equal to the transition matrix.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="c1"># observation matrix</span>
+<p>Each array has shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">1,</span> <span class="pre">1)</span></code>: a one-by-one matrix at each of the <code class="docutils literal notranslate"><span class="pre">T</span></code>
+times. Constant matrices must be repeated along this time axis. Distinct
+entries would instead describe a model whose parameters change with time.</p>
+</section>
+<section id="state-what-we-believe-before-the-first-reading">
+<h3>3. State what we believe before the first reading<a class="headerlink" href="#state-what-we-believe-before-the-first-reading" title="Link to this heading">¶</a></h3>
+<p>Suppose our initial guess is 18 degrees, with a standard deviation of two
+degrees. That uncertainty is deliberately much larger than the sensor’s.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">18.0</span><span class="p">])</span>
+<span class="n">P0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="o">**</span><span class="mi">2</span><span class="p">]])</span>
+
 </pre></div>
 </div>
-<p>We also have to set the initial mean and covariance estimates so the loop can
-start somewhere.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">xk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">]])</span> <span class="c1"># initial mean estimate</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">Pk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">]])</span> <span class="c1"># initial covariance estimate</span>
+<p>The mean has shape <code class="docutils literal notranslate"><span class="pre">(1,)</span></code>. Its covariance has shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">1)</span></code> and contains
+a variance of four, not a standard deviation of two.</p>
+</section>
+<section id="combine-predictions-and-observations">
+<h3>4. Combine predictions and observations<a class="headerlink" href="#combine-predictions-and-observations" title="Link to this heading">¶</a></h3>
+<p>We have no external control input, so <code class="docutils literal notranslate"><span class="pre">B</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>. The filter predicts
+before every observation, including the first one, and then corrects that
+prediction with the sensor reading.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kf</span> <span class="o">=</span> <span class="n">KalmanFilter</span><span class="p">(</span><span class="n">A</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">xk</span><span class="o">=</span><span class="n">x0</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Pk</span><span class="o">=</span><span class="n">P0</span><span class="p">,</span> <span class="n">H</span><span class="o">=</span><span class="n">H</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">)</span>
+<span class="n">states</span><span class="p">,</span> <span class="n">covariances</span> <span class="o">=</span> <span class="n">kf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">states</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">covariances</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">states</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
 </pre></div>
 </div>
-<p>The convergence process can be greatly improved by a good selection of values
-for these parameters.</p>
-<p>Finally, we need to define the noise covariances. The <span class="math notranslate nohighlight">\(Q\)</span> parameter is
-the process noise covariance. Remember that <span class="math notranslate nohighlight">\(q_{k} \sim \mathcal{N}(0, Q)\)</span>.
-Similarly, the <span class="math notranslate nohighlight">\(R\)</span> is the measurement noise covariance, being that noise
-<span class="math notranslate nohighlight">\(r_{k} \sim \mathcal{N}(0, R)\)</span>.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)))</span> <span class="o">*</span> <span class="mf">0.005</span> <span class="c1"># process noise covariance</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)))</span> <span class="o">*</span> <span class="mf">0.01</span> <span class="c1"># measurement noise covariance</span>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(4, 1) (4, 1, 1)
+[19.76, 20.09, 20.02, 20.08]
 </pre></div>
 </div>
-<p>Although the Kalman Filter can handle time-varying noise, in practice we use
-the covariance mean value since is almost impossible to have a value at each
-time step.</p>
-<p>Once everything is defined, we just have to instantiate the filter and pass all
-the parameters</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">kf</span> <span class="o">=</span> <span class="n">KalmanFilter</span><span class="p">(</span><span class="n">A</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">xk</span><span class="o">=</span><span class="n">xk</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="n">B</span><span class="p">,</span> <span class="n">Pk</span><span class="o">=</span><span class="n">Pk</span><span class="p">,</span> <span class="n">H</span><span class="o">=</span><span class="n">H</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">)</span>
+<p>The first estimate moves close to 19.8 because the sensor is more precise than
+our initial guess. Later estimates combine earlier information with each new
+reading. This is a model-based estimate, rather than a fixed-width moving
+average. The second returned array contains covariances, not absolute errors.</p>
+</section>
+<section id="let-later-readings-refine-earlier-estimates">
+<h3>5. Let later readings refine earlier estimates<a class="headerlink" href="#let-later-readings-refine-earlier-estimates" title="Link to this heading">¶</a></h3>
+<p>Filtering uses observations up to the current time. Smoothing also looks at
+later observations when revisiting an earlier state.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">smoothed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">kf</span><span class="o">.</span><span class="n">smooth</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">smoothed</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">smoothed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+
 </pre></div>
 </div>
-<p>Then, we can call <cite>filter</cite> to filter the signal and the object will take care
-of the feedback-control loop.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">states</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">kf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="o">=</span><span class="n">Z</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="n">U</span><span class="p">)</span>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>20.04
+True
 </pre></div>
 </div>
-<p>Both the standard and extended filters provide smoothing, which refines
-each estimate using later observations:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">states</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">kf</span><span class="o">.</span><span class="n">smooth</span><span class="p">(</span><span class="n">Z</span><span class="o">=</span><span class="n">Z</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="n">U</span><span class="p">)</span>
+<p>The first estimate changes from 19.76 to about 20.04 when later readings become
+available. The last estimate stays the same: there are no later readings to
+add. Each batch call starts from <code class="docutils literal notranslate"><span class="pre">x0</span></code> and <code class="docutils literal notranslate"><span class="pre">P0</span></code>, so calling <code class="docutils literal notranslate"><span class="pre">smooth</span></code> after
+<code class="docutils literal notranslate"><span class="pre">filter</span></code> does not continue from the final filtered state.</p>
+</section>
+</section>
+<section id="extended-kalman-filter-following-a-curve">
+<h2>Extended Kalman filter: following a curve<a class="headerlink" href="#extended-kalman-filter-following-a-curve" title="Link to this heading">¶</a></h2>
+<section id="introduce-a-nonlinear-model">
+<h3>1. Introduce a nonlinear model<a class="headerlink" href="#introduce-a-nonlinear-model" title="Link to this heading">¶</a></h3>
+<p>Now consider a concentration that falls as a substance reacts. Imagine that
+the amount lost in a step is proportional to the square of the current
+concentration. For this example, choose the discrete model</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x_k = f(x_{k-1}) + q_k,
+\qquad f(x)=x-0.05x^2,
+\qquad z_k=h(x_k)+r_k,
+\qquad h(x)=x.\]</div>
+</div>
+<p>Doubling the concentration makes the modeled loss four times as large.
+The relationship bends, so one constant transition matrix cannot describe it.
+The extended Kalman filter, or EKF, follows this curve by using its local
+slope near the current estimate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExtendedKalmanFilter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">-</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">h</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span>
 </pre></div>
 </div>
-<p>For more information about the notation, please read the corresponding
-documentation of each one of the filter options.</p>
+<p>The library calls the transition as <code class="docutils literal notranslate"><span class="pre">f(x,</span> <span class="pre">u)</span></code> and the observation as <code class="docutils literal notranslate"><span class="pre">h(x)</span></code>.
+Both return vectors. This example has no controls, so <code class="docutils literal notranslate"><span class="pre">f</span></code> ignores <code class="docutils literal notranslate"><span class="pre">u</span></code>.</p>
+</section>
+<section id="describe-the-slopes-with-jacobians">
+<h3>2. Describe the slopes with Jacobians<a class="headerlink" href="#describe-the-slopes-with-jacobians" title="Link to this heading">¶</a></h3>
+<p>A Jacobian collects a function’s first derivatives in a matrix. For one state
+variable, that matrix has just one entry. Differentiate our two functions:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{df}{dx}=1-0.1x,
+\qquad \frac{dh}{dx}=1.\]</div>
+</div>
+<p>The slope of <code class="docutils literal notranslate"><span class="pre">f</span></code> changes with concentration. The EKF evaluates it at the
+current state estimate to predict how uncertainty spreads during the step.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">jacobian_A</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">jacobian_H</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The callback argument order matters: <code class="docutils literal notranslate"><span class="pre">jacobian_A(x,</span> <span class="pre">u)</span></code> takes the state and
+control, while <code class="docutils literal notranslate"><span class="pre">jacobian_H(x)</span></code> takes only the state. Each returns a matrix,
+not a scalar.</p>
+</section>
+<section id="make-observations-of-the-modeled-process">
+<h3>3. Make observations of the modeled process<a class="headerlink" href="#make-observations-of-the-modeled-process" title="Link to this heading">¶</a></h3>
+<p>We can generate a small synthetic experiment whose hidden state is known.
+Start at concentration one. At each step, apply <code class="docutils literal notranslate"><span class="pre">f</span></code>, add process noise with
+standard deviation 0.01, and make a sensor reading with standard deviation
+0.05. A fixed random seed makes the example repeatable.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">T</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">state</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">])</span>
+
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">T</span><span class="p">):</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">truth</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="n">Z</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">h</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(30, 1)
+</pre></div>
+</div>
+<p>The first observation is taken after the first transition. That agrees with
+kalmankit’s prediction-before-observation convention. <code class="docutils literal notranslate"><span class="pre">truth</span></code> is available
+only because this is a simulation; the filter receives <code class="docutils literal notranslate"><span class="pre">Z</span></code> alone.</p>
+</section>
+<section id="configure-the-ekf">
+<h3>4. Configure the EKF<a class="headerlink" href="#configure-the-ekf" title="Link to this heading">¶</a></h3>
+<p>Our initial estimate is 0.8, with standard deviation 0.2. The model and sensor
+noise arrays contain the squared standard deviations used above. Squaring
+these values is essential: covariance describes variance.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.8</span><span class="p">])</span>
+<span class="n">P0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.2</span><span class="o">**</span><span class="mi">2</span><span class="p">]])</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.01</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.05</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">ekf</span> <span class="o">=</span> <span class="n">ExtendedKalmanFilter</span><span class="p">(</span>
+    <span class="n">xk</span><span class="o">=</span><span class="n">x0</span><span class="p">,</span>
+    <span class="n">Pk</span><span class="o">=</span><span class="n">P0</span><span class="p">,</span>
+    <span class="n">Q</span><span class="o">=</span><span class="n">Q</span><span class="p">,</span>
+    <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span>
+    <span class="n">f</span><span class="o">=</span><span class="n">f</span><span class="p">,</span>
+    <span class="n">h</span><span class="o">=</span><span class="n">h</span><span class="p">,</span>
+    <span class="n">jacobian_A</span><span class="o">=</span><span class="n">jacobian_A</span><span class="p">,</span>
+    <span class="n">jacobian_H</span><span class="o">=</span><span class="n">jacobian_H</span><span class="p">,</span>
+<span class="p">)</span>
+
+</pre></div>
+</div>
+<p>The callbacks replace the standard filter’s fixed <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">H</span></code> matrices.
+The meaning of the initial state, noise arrays, and time axis stays the same.</p>
+</section>
+<section id="read-the-estimate-and-its-uncertainty">
+<h3>5. Read the estimate and its uncertainty<a class="headerlink" href="#read-the-estimate-and-its-uncertainty" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ekf_states</span><span class="p">,</span> <span class="n">ekf_covariances</span> <span class="o">=</span> <span class="n">ekf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ekf_states</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">ekf_covariances</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">ekf_states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">truth</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(30, 1) (30, 1, 1)
+[0.358]
+[0.367]
+</pre></div>
+</div>
+<p>The final estimate is about 0.358; the simulated concentration is about 0.367.
+They need not be identical: the sensor and process are noisy. The covariance
+array expresses the filter’s uncertainty under its local approximation.
+<code class="docutils literal notranslate"><span class="pre">ekf.smooth(Z)</span></code> can also refine this sequence using later observations.</p>
+</section>
+</section>
+<section id="unscented-kalman-filter-carry-a-small-cloud-through-the-curve">
+<h2>Unscented Kalman filter: carry a small cloud through the curve<a class="headerlink" href="#unscented-kalman-filter-carry-a-small-cloud-through-the-curve" title="Link to this heading">¶</a></h2>
+<section id="represent-uncertainty-with-sigma-points">
+<h3>1. Represent uncertainty with sigma points<a class="headerlink" href="#represent-uncertainty-with-sigma-points" title="Link to this heading">¶</a></h3>
+<p>The EKF uses a slope to describe a small neighborhood. The unscented Kalman
+filter, or UKF, takes another route. It selects a small set of representative
+states, called sigma points, and sends each through the actual nonlinear
+function. Weighted averages then describe the transformed mean and covariance.</p>
+<p>Keep the same <code class="docutils literal notranslate"><span class="pre">f</span></code>, <code class="docutils literal notranslate"><span class="pre">h</span></code>, observations, and noise arrays from the EKF section.
+Only the method for carrying uncertainty through the model changes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
+    <span class="n">MerweScaledSigmaPoints</span><span class="p">,</span>
+    <span class="n">UnscentedKalmanFilter</span><span class="p">,</span>
+    <span class="n">unscented_transform</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># unscented points</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">MerweScaledSigmaPoints</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">kappa</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">cloud</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">sigma_points</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">P0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">cloud</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[0.8, 1.0, 0.6]
+</pre></div>
+</div>
+<p>The points lie at our mean, 0.8, and on either side of it. Their positions and
+weights together represent the initial variance of 0.04. A state of dimension
+<code class="docutils literal notranslate"><span class="pre">n</span></code> uses <code class="docutils literal notranslate"><span class="pre">2*n</span> <span class="pre">+</span> <span class="pre">1</span></code> points with this generator.</p>
+<p>We explicitly choose <code class="docutils literal notranslate"><span class="pre">beta=2</span></code> for a Gaussian state distribution and <code class="docutils literal notranslate"><span class="pre">kappa=0</span></code>
+for this illustration. These settings are configurable. The library’s default
+point configuration instead matches pykalman’s additive UKF; see
+<a class="reference internal" href="kalmankit.unscented.html"><span class="doc">Unscented filtering</span></a> for those defaults and their meaning.</p>
+</section>
+<section id="watch-what-the-nonlinear-function-does-to-the-cloud">
+<h3>2. Watch what the nonlinear function does to the cloud<a class="headerlink" href="#watch-what-the-nonlinear-function-does-to-the-cloud" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">propagated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">f</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">cloud</span><span class="p">])</span>
+<span class="n">mean</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">unscented_transform</span><span class="p">(</span>
+    <span class="n">propagated</span><span class="p">,</span> <span class="n">points</span><span class="o">.</span><span class="n">weights_mean</span><span class="p">,</span> <span class="n">points</span><span class="o">.</span><span class="n">weights_covariance</span><span class="p">,</span> <span class="n">Q</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">propagated</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">mean</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="mi">3</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[0.768, 0.95, 0.582]
+0.766
+</pre></div>
+</div>
+<p>Applying <code class="docutils literal notranslate"><span class="pre">f</span></code> to the mean alone gives 0.768. Combining the transformed points
+gives a mean of 0.766. The difference is small, but it reveals the idea: passing
+an uncertain quantity through a curve is not the same as passing its mean
+through that curve. The unscented transform also calculates the covariance;
+we leave that second result unused in this small demonstration.</p>
+</section>
+<section id="filter-without-supplying-derivatives">
+<h3>3. Filter without supplying derivatives<a class="headerlink" href="#filter-without-supplying-derivatives" title="Link to this heading">¶</a></h3>
+<p>The UKF needs <code class="docutils literal notranslate"><span class="pre">f</span></code> and <code class="docutils literal notranslate"><span class="pre">h</span></code>, but no Jacobian callbacks. Give it the same
+initial state and noise arrays so that it estimates the same experiment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ukf</span> <span class="o">=</span> <span class="n">UnscentedKalmanFilter</span><span class="p">(</span><span class="n">xk</span><span class="o">=</span><span class="n">x0</span><span class="p">,</span> <span class="n">Pk</span><span class="o">=</span><span class="n">P0</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">f</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="n">h</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">)</span>
+<span class="n">ukf_states</span><span class="p">,</span> <span class="n">ukf_covariances</span> <span class="o">=</span> <span class="n">ukf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ukf_states</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">ukf_covariances</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">ukf_states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(30, 1) (30, 1, 1)
+[0.358]
+</pre></div>
+</div>
+<p>The two nonlinear filters reach similar answers here. Their route to that
+answer differs: one uses local derivatives, and the other propagates a small
+cloud of states. The UKF evaluates model functions at several points, so
+avoiding Jacobians does not mean that each step is cheaper.</p>
+</section>
+<section id="smooth-the-sequence">
+<h3>4. Smooth the sequence<a class="headerlink" href="#smooth-the-sequence" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ukf_smoothed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ukf</span><span class="o">.</span><span class="n">smooth</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">ukf_smoothed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[0.358]
+</pre></div>
+</div>
+<p>As before, the last state is unchanged by smoothing. Earlier states can use
+information from later readings. All three filters return the same array
+shapes, so plotting means or extracting a standard deviation with
+<code class="docutils literal notranslate"><span class="pre">np.sqrt(covariances[:,</span> <span class="pre">0,</span> <span class="pre">0])</span></code> follows the same pattern.</p>
+<p>These examples use finite observations and ordinary vector states. The UKF
+models additive noise, as in the equations above. Its numerical requirements
+and the prediction, correction, and smoothing equations are described in
+<a class="reference internal" href="kalmankit.unscented.html"><span class="doc">Unscented filtering</span></a>.</p>
+</section>
+</section>
 </section>
 
         </article>
@@ -393,13 +633,54 @@ documentation of each one of the filter options.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Quickstart</a><ul>
+<li><a class="reference internal" href="#standard-kalman-filter-a-steady-temperature">Standard Kalman filter: a steady temperature</a><ul>
+<li><a class="reference internal" href="#describe-what-we-can-observe">1. Describe what we can observe</a></li>
+<li><a class="reference internal" href="#give-the-filter-a-model">2. Give the filter a model</a></li>
+<li><a class="reference internal" href="#state-what-we-believe-before-the-first-reading">3. State what we believe before the first reading</a></li>
+<li><a class="reference internal" href="#combine-predictions-and-observations">4. Combine predictions and observations</a></li>
+<li><a class="reference internal" href="#let-later-readings-refine-earlier-estimates">5. Let later readings refine earlier estimates</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#extended-kalman-filter-following-a-curve">Extended Kalman filter: following a curve</a><ul>
+<li><a class="reference internal" href="#introduce-a-nonlinear-model">1. Introduce a nonlinear model</a></li>
+<li><a class="reference internal" href="#describe-the-slopes-with-jacobians">2. Describe the slopes with Jacobians</a></li>
+<li><a class="reference internal" href="#make-observations-of-the-modeled-process">3. Make observations of the modeled process</a></li>
+<li><a class="reference internal" href="#configure-the-ekf">4. Configure the EKF</a></li>
+<li><a class="reference internal" href="#read-the-estimate-and-its-uncertainty">5. Read the estimate and its uncertainty</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#unscented-kalman-filter-carry-a-small-cloud-through-the-curve">Unscented Kalman filter: carry a small cloud through the curve</a><ul>
+<li><a class="reference internal" href="#represent-uncertainty-with-sigma-points">1. Represent uncertainty with sigma points</a></li>
+<li><a class="reference internal" href="#watch-what-the-nonlinear-function-does-to-the-cloud">2. Watch what the nonlinear function does to the cloud</a></li>
+<li><a class="reference internal" href="#filter-without-supplying-derivatives">3. Filter without supplying derivatives</a></li>
+<li><a class="reference internal" href="#smooth-the-sequence">4. Smooth the sequence</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="_static/documentation_options.js?v=2da6103b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

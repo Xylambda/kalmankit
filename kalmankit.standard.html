@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="kalmankit.extended module" href="kalmankit.extended.html"><link rel="prev" title="API reference" href="api.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.standard module - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>kalmankit.standard module - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -193,11 +193,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -391,6 +392,10 @@ this function applies the predict and update feedback loop for each
 </ul>
 </p>
 </dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If observations have invalid dimensions or nonfinite values, or
+    model and control sequences have different time lengths.</p>
+</dd>
 </dl>
 </dd></dl>
 
@@ -434,18 +439,18 @@ ignore the control part of the filter.</p></li>
 <dt class="sig sig-object py" id="kalmankit.standard.KalmanFilter.smooth">
 <span class="sig-name descname"><span class="pre">smooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/standard.html#KalmanFilter.smooth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.standard.KalmanFilter.smooth" title="Link to this definition">¶</a></dt>
 <dd><p>Rauch-Tung-Striebel (RTS) smoother.</p>
-<p>The smoothing process refines the estimates in the light of new data.
-Formally, for each time step <span class="math notranslate nohighlight">\(k\)</span>, the smoothing process can be
-described as</p>
+<p>The forward pass calls <a class="reference internal" href="#kalmankit.standard.KalmanFilter.filter" title="kalmankit.standard.KalmanFilter.filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">filter()</span></code></a>. Each backward step calls
+<a class="reference internal" href="#kalmankit.standard.KalmanFilter.predict" title="kalmankit.standard.KalmanFilter.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> for the transition into observation <code class="docutils literal notranslate"><span class="pre">k+1</span></code> and then
+applies the shared RTS correction in
+<a class="reference internal" href="kalmankit.utils.html#kalmankit.utils._smooth_update" title="kalmankit.utils._smooth_update"><code class="xref py py-func docutils literal notranslate"><span class="pre">kalmankit.utils._smooth_update()</span></code></a>.</p>
+<p>For filtered covariance <span class="math notranslate nohighlight">\(P_k\)</span>, the cross covariance is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[\begin{split}x_{k+1}^{-} = A_{k} x_{k} \\
-P_{k+1}^{-} = A_{k} P_{k} A_{k}^{T} + Q_{k} \\
-G_{k} = P_{k} A_{k}^{T} \left( P_{k+1}^{-} \right)^{-1} \\
-x_{k}^{s} = x_{k}+G_{k} \left( m_{k+1}^{s} - m_{k+1}^{-} \right) \\
-P_{k}^{s} = P_{k} + G_{k} \left( P_{k+1}^{s} - P_{k+1}^{-}
-\right) G_{k}^{T}\end{split}\]</div>
+\[C_k = P_k A_{k+1}^{T}.\]</div>
 </div>
+<p>Arrays are indexed by the destination observation, so prediction uses
+<code class="docutils literal notranslate"><span class="pre">A[k+1]</span></code>, <code class="docutils literal notranslate"><span class="pre">B[k+1]</span></code>, <code class="docutils literal notranslate"><span class="pre">Q[k+1]</span></code>, and <code class="docutils literal notranslate"><span class="pre">U[k+1]</span></code>. Optional controls
+are handled by <a class="reference internal" href="#kalmankit.standard.KalmanFilter.predict" title="kalmankit.standard.KalmanFilter.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -455,10 +460,13 @@ P_{k}^{s} = P_{k} + G_{k} \left( P_{k+1}^{s} - P_{k+1}^{-}
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>xk_smooth</strong> (<em>list of numpy.ndarray</em>) – Smoothed means for each time step <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
-<li><p><strong>Pk_smooth</strong> (<em>list of numpy.ndarray</em>) – Smoothed error covariances for each time step <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
+<li><p><strong>xk_smooth</strong> (<em>numpy.ndarray</em>) – Smoothed means for each time step <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
+<li><p><strong>Pk_smooth</strong> (<em>numpy.ndarray</em>) – Smoothed error covariances for each time step <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
 </ul>
 </p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If observations are empty or batch filtering inputs are invalid.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -582,7 +590,7 @@ solved due to being a more efficient and precise way.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="_static/documentation_options.js?v=2da6103b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

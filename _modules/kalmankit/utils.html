@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.utils - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>kalmankit.utils - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -160,7 +160,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="../../index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -181,7 +181,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -192,11 +192,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.standard.html">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -237,11 +238,113 @@
 <span class="sd">Convenience and utility functions for the library</span>
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"check_none_and_broadcast"</span><span class="p">,</span> <span class="s2">"is_nan_all"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_batch_inputs</span><span class="p">(</span>
+    <span class="n">Z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">U</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">arrays</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check observation dimensions and matching batch time lengths.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    Z : numpy.ndarray, shape (T,) or (T, m)</span>
+<span class="sd">        Finite observations, with at least one variable when two-dimensional.</span>
+<span class="sd">    U : numpy.ndarray, optional</span>
+<span class="sd">        Control sequence whose first axis has length ``T``.</span>
+<span class="sd">    **arrays : numpy.ndarray</span>
+<span class="sd">        Named model sequences whose first axes must also have length ``T``.</span>
+<span class="sd">        Names are included in validation errors.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If observations have invalid dimensions or nonfinite values, or a</span>
+<span class="sd">        model or control sequence has a different time length.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Inputs are not changed. Checking lengths before iteration prevents ``zip``</span>
+<span class="sd">    from silently truncating a batch to its shortest input.</span>
+<span class="sd">    """</span>
+    <span class="n">observations</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">observations</span><span class="o">.</span><span class="n">ndim</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Z must have shape (T,) or (T, observation_size)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">observations</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">observations</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Z must contain at least one observation variable"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">observations</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Z must contain only finite observations"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">U</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">arrays</span><span class="p">[</span><span class="s2">"U"</span><span class="p">]</span> <span class="o">=</span> <span class="n">U</span>
+
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">arrays</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">array</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">array</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must have the same time length as Z"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="_smooth_update">
+<a class="viewcode-back" href="../../kalmankit.utils.html#kalmankit.utils._smooth_update">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_smooth_update</span><span class="p">(</span>
+    <span class="n">xk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">Pk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">xk_prior</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">Pk_prior</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">xk_next</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">Pk_next</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">cross_covariance</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Refine a filtered state with the next smoothed state using RTS.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    xk, Pk : numpy.ndarray</span>
+<span class="sd">        Filtered mean ``(n,)`` and covariance ``(n, n)`` at time ``k``.</span>
+<span class="sd">    xk_prior, Pk_prior : numpy.ndarray</span>
+<span class="sd">        Mean ``(n,)`` and covariance ``(n, n)`` predicted from ``k`` to ``k+1``.</span>
+<span class="sd">    xk_next, Pk_next : numpy.ndarray</span>
+<span class="sd">        Smoothed mean ``(n,)`` and covariance ``(n, n)`` at time ``k+1``.</span>
+<span class="sd">    cross_covariance : numpy.ndarray, shape (n, n)</span>
+<span class="sd">        Covariance between the filtered state at ``k`` and its prediction at</span>
+<span class="sd">        ``k+1``, before incorporating future observations.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    mean, covariance : numpy.ndarray</span>
+<span class="sd">        Smoothed mean ``(n,)`` and symmetric covariance ``(n, n)`` at ``k``.</span>
+<span class="sd">        Inputs are not changed.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    numpy.linalg.LinAlgError</span>
+<span class="sd">        If the predicted covariance is singular.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    For cross covariance :math:`C_k`, the smoothing gain and correction are</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        G_k &amp;= C_k (P_{k+1}^{-})^{-1}, \\</span>
+<span class="sd">        x_k^s &amp;= x_k + G_k (x_{k+1}^s - x_{k+1}^{-}), \\</span>
+<span class="sd">        P_k^s &amp;= P_k + G_k (P_{k+1}^s - P_{k+1}^{-}) G_k^T.</span>
+
+<span class="sd">    Here :math:`-` marks a prediction and :math:`s` a smoothed estimate.</span>
+<span class="sd">    A linear solve computes the gain. Symmetrization removes rounding</span>
+<span class="sd">    asymmetry; it does not repair negative eigenvalues.</span>
+<span class="sd">    """</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Pk_prior</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">cross_covariance</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">xk</span> <span class="o">+</span> <span class="n">gain</span> <span class="o">@</span> <span class="p">(</span><span class="n">xk_next</span> <span class="o">-</span> <span class="n">xk_prior</span><span class="p">)</span>
+    <span class="n">covariance</span> <span class="o">=</span> <span class="n">Pk</span> <span class="o">+</span> <span class="n">gain</span> <span class="o">@</span> <span class="p">(</span><span class="n">Pk_next</span> <span class="o">-</span> <span class="n">Pk_prior</span><span class="p">)</span> <span class="o">@</span> <span class="n">gain</span><span class="o">.</span><span class="n">T</span>
+
+    <span class="k">return</span> <span class="n">mean</span><span class="p">,</span> <span class="p">(</span><span class="n">covariance</span> <span class="o">+</span> <span class="n">covariance</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.5</span></div>
+
 
 
 <div class="viewcode-block" id="check_none_and_broadcast">
@@ -322,7 +425,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="../../_static/documentation_options.js?v=2da6103b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

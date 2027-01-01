@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.standard - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>kalmankit.standard - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -160,7 +160,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="../../index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -181,7 +181,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -192,11 +192,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.standard.html">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -239,7 +240,12 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_none_and_broadcast</span><span class="p">,</span> <span class="n">is_nan_all</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_smooth_update</span><span class="p">,</span>
+    <span class="n">_validate_batch_inputs</span><span class="p">,</span>
+    <span class="n">check_none_and_broadcast</span><span class="p">,</span>
+    <span class="n">is_nan_all</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"KalmanFilter"</span><span class="p">]</span>
 
@@ -519,7 +525,16 @@
 <span class="sd">        errors : list of numpy.ndarray</span>
 <span class="sd">            A posteriori estimate error covariances for each time step</span>
 <span class="sd">            :math:`k`.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If observations have invalid dimensions or nonfinite values, or</span>
+<span class="sd">            model and control sequences have different time lengths.</span>
 <span class="sd">        """</span>
+        <span class="n">_validate_batch_inputs</span><span class="p">(</span>
+            <span class="n">Z</span><span class="p">,</span> <span class="n">U</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">A</span><span class="p">,</span> <span class="n">H</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">H</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="p">,</span> <span class="n">Q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">R</span>
+        <span class="p">)</span>
         <span class="c1"># mean and covariance array allocation</span>
         <span class="n">states</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
         <span class="n">errors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
@@ -566,18 +581,20 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Rauch-Tung-Striebel (RTS) smoother.</span>
 
-<span class="sd">        The smoothing process refines the estimates in the light of new data.</span>
-<span class="sd">        Formally, for each time step :math:`k`, the smoothing process can be</span>
-<span class="sd">        described as</span>
+<span class="sd">        The forward pass calls :meth:`filter`. Each backward step calls</span>
+<span class="sd">        :meth:`predict` for the transition into observation ``k+1`` and then</span>
+<span class="sd">        applies the shared RTS correction in</span>
+<span class="sd">        :func:`kalmankit.utils._smooth_update`.</span>
+
+<span class="sd">        For filtered covariance :math:`P_k`, the cross covariance is</span>
 
 <span class="sd">        .. math::</span>
 
-<span class="sd">            x_{k+1}^{-} = A_{k} x_{k} \\</span>
-<span class="sd">            P_{k+1}^{-} = A_{k} P_{k} A_{k}^{T} + Q_{k} \\</span>
-<span class="sd">            G_{k} = P_{k} A_{k}^{T} \left( P_{k+1}^{-} \right)^{-1} \\</span>
-<span class="sd">            x_{k}^{s} = x_{k}+G_{k} \left( m_{k+1}^{s} - m_{k+1}^{-} \right) \\</span>
-<span class="sd">            P_{k}^{s} = P_{k} + G_{k} \left( P_{k+1}^{s} - P_{k+1}^{-}</span>
-<span class="sd">            \right) G_{k}^{T}</span>
+<span class="sd">            C_k = P_k A_{k+1}^{T}.</span>
+
+<span class="sd">        Arrays are indexed by the destination observation, so prediction uses</span>
+<span class="sd">        ``A[k+1]``, ``B[k+1]``, ``Q[k+1]``, and ``U[k+1]``. Optional controls</span>
+<span class="sd">        are handled by :meth:`predict`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -588,50 +605,43 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        xk_smooth : list of numpy.ndarray</span>
+<span class="sd">        xk_smooth : numpy.ndarray</span>
 <span class="sd">            Smoothed means for each time step :math:`k`.</span>
-<span class="sd">        Pk_smooth : list of numpy.ndarray</span>
+<span class="sd">        Pk_smooth : numpy.ndarray</span>
 <span class="sd">            Smoothed error covariances for each time step :math:`k`.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If observations are empty or batch filtering inputs are invalid.</span>
 <span class="sd">        """</span>
-        <span class="c1"># filtering process to get posteriors</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"smoothing requires at least one observation"</span><span class="p">)</span>
+
         <span class="n">x_est</span><span class="p">,</span> <span class="n">P_est</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="o">=</span><span class="n">Z</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="n">U</span><span class="p">)</span>
+        <span class="n">xk_smooth</span><span class="p">,</span> <span class="n">Pk_smooth</span> <span class="o">=</span> <span class="n">x_est</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">P_est</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
-        <span class="c1"># mean and covariance array allocation</span>
-        <span class="n">xk_smooth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
-        <span class="n">Pk_smooth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
-
-        <span class="c1"># smooth initialization</span>
-        <span class="n">xk_smooth</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">x_est</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-        <span class="n">Pk_smooth</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">P_est</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-
-        <span class="c1"># to avoid the filter failing</span>
         <span class="n">U</span> <span class="o">=</span> <span class="n">check_none_and_broadcast</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">Z</span><span class="p">)</span>
-        <span class="n">A</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span>
-        <span class="n">B</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">B</span>
-        <span class="n">Q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span>
 
-        <span class="n">predict_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span>
-
-        <span class="n">n_obs</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_obs</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
-            <span class="c1"># select appropiate parameters for each time step</span>
-            <span class="n">Ak</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">Qk</span> <span class="o">=</span> <span class="n">Q</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">Bk</span> <span class="o">=</span> <span class="n">B</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">uk</span> <span class="o">=</span> <span class="n">U</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">Pk</span> <span class="o">=</span> <span class="n">P_est</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-            <span class="n">xk</span> <span class="o">=</span> <span class="n">x_est</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-
-            <span class="c1"># predicted mean and covariance</span>
-            <span class="n">xk_ahead</span><span class="p">,</span> <span class="n">Pk_ahead</span> <span class="o">=</span> <span class="n">predict_func</span><span class="p">(</span>
-                <span class="n">Ak</span><span class="o">=</span><span class="n">Ak</span><span class="p">,</span> <span class="n">xk</span><span class="o">=</span><span class="n">xk</span><span class="p">,</span> <span class="n">Bk</span><span class="o">=</span><span class="n">Bk</span><span class="p">,</span> <span class="n">uk</span><span class="o">=</span><span class="n">uk</span><span class="p">,</span> <span class="n">Pk</span><span class="o">=</span><span class="n">Pk</span><span class="p">,</span> <span class="n">Qk</span><span class="o">=</span><span class="n">Qk</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">Ak</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">A</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">xk_prior</span><span class="p">,</span> <span class="n">Pk_prior</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
+                <span class="n">Ak</span><span class="o">=</span><span class="n">Ak</span><span class="p">,</span>
+                <span class="n">xk</span><span class="o">=</span><span class="n">x_est</span><span class="p">[</span><span class="n">k</span><span class="p">],</span>
+                <span class="n">Bk</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="n">uk</span><span class="o">=</span><span class="n">U</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="n">Pk</span><span class="o">=</span><span class="n">P_est</span><span class="p">[</span><span class="n">k</span><span class="p">],</span>
+                <span class="n">Qk</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
             <span class="p">)</span>
 
-            <span class="c1"># smooth (like butter) process</span>
-            <span class="n">Kk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Pk_ahead</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="p">(</span><span class="n">Pk</span> <span class="o">@</span> <span class="n">Ak</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-            <span class="n">xk_smooth</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">x_est</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">Kk</span> <span class="o">@</span> <span class="p">(</span><span class="n">xk_smooth</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">xk_ahead</span><span class="p">)</span>
-            <span class="n">Pk_smooth</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">P_est</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">Kk</span> <span class="o">@</span> <span class="p">(</span>
-                <span class="p">(</span><span class="n">Pk_smooth</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">Pk_ahead</span><span class="p">)</span> <span class="o">@</span> <span class="n">Kk</span><span class="o">.</span><span class="n">T</span>
+            <span class="n">xk_smooth</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">Pk_smooth</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">_smooth_update</span><span class="p">(</span>
+                <span class="n">x_est</span><span class="p">[</span><span class="n">k</span><span class="p">],</span>
+                <span class="n">P_est</span><span class="p">[</span><span class="n">k</span><span class="p">],</span>
+                <span class="n">xk_prior</span><span class="p">,</span>
+                <span class="n">Pk_prior</span><span class="p">,</span>
+                <span class="n">xk_smooth</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="n">Pk_smooth</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="n">P_est</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">@</span> <span class="n">Ak</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
             <span class="p">)</span>
 
         <span class="k">return</span> <span class="n">xk_smooth</span><span class="p">,</span> <span class="n">Pk_smooth</span></div>
@@ -669,7 +679,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="../../_static/documentation_options.js?v=2da6103b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

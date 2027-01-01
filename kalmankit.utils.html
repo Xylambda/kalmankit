@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="kalmankit.extended module" href="kalmankit.extended.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Unscented filtering" href="kalmankit.unscented.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.utils module - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>kalmankit.utils module - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -193,11 +193,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -275,6 +276,47 @@
 </dl>
 </dd></dl>
 
+<section id="shared-rts-correction">
+<h2>Shared RTS correction<a class="headerlink" href="#shared-rts-correction" title="Link to this heading">¶</a></h2>
+<p>All three smoothers use the same backward correction after prediction.
+Its implementation helper is documented here to keep the equations in one
+place; it is not part of the public API.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="kalmankit.utils._smooth_update">
+<span class="sig-prename descclassname"><span class="pre">kalmankit.utils.</span></span><span class="sig-name descname"><span class="pre">_smooth_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xk_prior</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk_prior</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xk_next</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk_next</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cross_covariance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/utils.html#_smooth_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.utils._smooth_update" title="Link to this definition">¶</a></dt>
+<dd><p>Refine a filtered state with the next smoothed state using RTS.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xk, Pk</strong> (<em>numpy.ndarray</em>) – Filtered mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> at time <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p></li>
+<li><p><strong>xk_prior, Pk_prior</strong> (<em>numpy.ndarray</em>) – Mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> predicted from <code class="docutils literal notranslate"><span class="pre">k</span></code> to <code class="docutils literal notranslate"><span class="pre">k+1</span></code>.</p></li>
+<li><p><strong>xk_next, Pk_next</strong> (<em>numpy.ndarray</em>) – Smoothed mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> at time <code class="docutils literal notranslate"><span class="pre">k+1</span></code>.</p></li>
+<li><p><strong>cross_covariance</strong> (<em>numpy.ndarray, shape (n, n)</em>) – Covariance between the filtered state at <code class="docutils literal notranslate"><span class="pre">k</span></code> and its prediction at
+<code class="docutils literal notranslate"><span class="pre">k+1</span></code>, before incorporating future observations.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>mean, covariance</strong> (<em>numpy.ndarray</em>) – Smoothed mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and symmetric covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> at <code class="docutils literal notranslate"><span class="pre">k</span></code>.
+Inputs are not changed.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>numpy.linalg.LinAlgError</strong> – If the predicted covariance is singular.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>For cross covariance <span class="math notranslate nohighlight">\(C_k\)</span>, the smoothing gain and correction are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}G_k &amp;= C_k (P_{k+1}^{-})^{-1}, \\
+x_k^s &amp;= x_k + G_k (x_{k+1}^s - x_{k+1}^{-}), \\
+P_k^s &amp;= P_k + G_k (P_{k+1}^s - P_{k+1}^{-}) G_k^T.\end{split}\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(-\)</span> marks a prediction and <span class="math notranslate nohighlight">\(s\)</span> a smoothed estimate.
+A linear solve computes the gain. Symmetrization removes rounding
+asymmetry; it does not repair negative eigenvalues.</p>
+</dd></dl>
+
+</section>
 </section>
 
         </article>
@@ -283,14 +325,14 @@
         
         <div class="related-pages">
           
-          <a class="prev-page" href="kalmankit.extended.html">
+          <a class="prev-page" href="kalmankit.unscented.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">kalmankit.extended module</div>
+                <div class="title">Unscented filtering</div>
                 
               </div>
             </a>
@@ -327,6 +369,10 @@
 <li><a class="reference internal" href="#">kalmankit.utils module</a><ul>
 <li><a class="reference internal" href="#kalmankit.utils.check_none_and_broadcast"><code class="docutils literal notranslate"><span class="pre">check_none_and_broadcast()</span></code></a></li>
 <li><a class="reference internal" href="#kalmankit.utils.is_nan_all"><code class="docutils literal notranslate"><span class="pre">is_nan_all()</span></code></a></li>
+<li><a class="reference internal" href="#shared-rts-correction">Shared RTS correction</a><ul>
+<li><a class="reference internal" href="#kalmankit.utils._smooth_update"><code class="docutils literal notranslate"><span class="pre">_smooth_update()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -338,9 +384,10 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="_static/documentation_options.js?v=2da6103b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

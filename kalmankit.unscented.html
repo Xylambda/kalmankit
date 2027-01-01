@@ -1,0 +1,802 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="kalmankit.utils module" href="kalmankit.utils.html"><link rel="prev" title="kalmankit.extended module" href="kalmankit.extended.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Unscented filtering - kalmankit 2.0.1+10.g6f339de documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Unscented filtering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/kalmankit.unscented.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="unscented-filtering">
+<h1>Unscented filtering<a class="headerlink" href="#unscented-filtering" title="Link to this heading">¶</a></h1>
+<p>A nonlinear function can bend an uncertain state in a way that a single
+local derivative does not describe. The unscented transform uses a small set
+of representative states, called sigma points, to estimate the result’s mean
+and covariance. The unscented Kalman filter applies this transform during
+prediction and measurement correction. It does not need Jacobians.</p>
+<section id="transform-a-distribution">
+<h2>Transform a distribution<a class="headerlink" href="#transform-a-distribution" title="Link to this heading">¶</a></h2>
+<p>Start with a scalar Gaussian variable with mean zero and variance one.
+Its square has mean one and variance two. This example recovers both moments:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit</span><span class="w"> </span><span class="kn">import</span> <span class="n">MerweScaledSigmaPoints</span><span class="p">,</span> <span class="n">unscented_transform</span>
+
+<span class="n">rule</span> <span class="o">=</span> <span class="n">MerweScaledSigmaPoints</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">kappa</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">sigma_points</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">mean</span><span class="p">,</span> <span class="n">covariance</span> <span class="o">=</span> <span class="n">unscented_transform</span><span class="p">(</span>
+    <span class="n">points</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">rule</span><span class="o">.</span><span class="n">weights_mean</span><span class="p">,</span> <span class="n">rule</span><span class="o">.</span><span class="n">weights_covariance</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">covariance</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[1.0] [[2.0]]
+</pre></div>
+</div>
+<p>The point generator chooses locations and weights. The transform combines
+points that have already passed through a function. These are separate jobs,
+so the transform is a function and the point generator is a configuration
+object. Keep the same generator throughout a filtering pass.</p>
+</section>
+<section id="filter-and-smooth-a-sequence">
+<h2>Filter and smooth a sequence<a class="headerlink" href="#filter-and-smooth-a-sequence" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter(xk,</span> <span class="pre">Pk,</span> <span class="pre">Q,</span> <span class="pre">R,</span> <span class="pre">f,</span> <span class="pre">h)</span></code>. The initial mean <code class="docutils literal notranslate"><span class="pre">xk</span></code>
+has shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and <code class="docutils literal notranslate"><span class="pre">Pk</span></code> has shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code>. The transition callback
+<code class="docutils literal notranslate"><span class="pre">f(x,</span> <span class="pre">u)</span></code> returns a vector of shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>. The observation callback
+<code class="docutils literal notranslate"><span class="pre">h(x)</span></code> returns a vector of shape <code class="docutils literal notranslate"><span class="pre">(m,)</span></code>. When controls are omitted, <code class="docutils literal notranslate"><span class="pre">u</span></code>
+is <code class="docutils literal notranslate"><span class="pre">None</span></code>. Scalar-valued callbacks must still return one-element vectors.</p>
+<p>Supply <code class="docutils literal notranslate"><span class="pre">Q</span></code> and <code class="docutils literal notranslate"><span class="pre">R</span></code> with shapes <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n,</span> <span class="pre">n)</span></code> and <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>. Repeat
+constant matrices along the time axis. One-dimensional noise sequences can
+also have shape <code class="docutils literal notranslate"><span class="pre">(T,)</span></code>. Noise is additive: it is added after evaluating
+the corresponding function. Non-additive noise is outside this API’s scope.</p>
+<p><code class="docutils literal notranslate"><span class="pre">filter(Z,</span> <span class="pre">U=None)</span></code> and <code class="docutils literal notranslate"><span class="pre">smooth(Z,</span> <span class="pre">U=None)</span></code> return state means of shape
+<code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n)</span></code> and covariances of shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n,</span> <span class="pre">n)</span></code>. Each batch call restarts
+from the configured initial state and clears the previous gain history.
+For a streaming sequence, pass each corrected mean and covariance to the
+next <code class="docutils literal notranslate"><span class="pre">predict</span></code> call, then call <code class="docutils literal notranslate"><span class="pre">update</span></code> with the new observation.</p>
+<p>The <a class="reference download internal" download="" href="_downloads/672d0710b869ce2f7a61b4266c626031/unscented_pendulum.py"><code class="xref download docutils literal notranslate"><span class="pre">runnable</span> <span class="pre">pendulum</span> <span class="pre">example</span></code></a>
+simulates observations and plots both filtered and smoothed estimates:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>python<span class="w"> </span>examples/unscented_pendulum.py
+</pre></div>
+</div>
+</section>
+<section id="time-indexing-and-reference-comparisons">
+<h2>Time indexing and reference comparisons<a class="headerlink" href="#time-indexing-and-reference-comparisons" title="Link to this heading">¶</a></h2>
+<p>As in the other kalmankit filters, prediction happens before observation
+zero. <code class="docutils literal notranslate"><span class="pre">Q[k]</span></code> and <code class="docutils literal notranslate"><span class="pre">U[k]</span></code> describe the transition into observation <code class="docutils literal notranslate"><span class="pre">k</span></code>.
+The backward smoother therefore uses index <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code> when refining state
+<code class="docutils literal notranslate"><span class="pre">k</span></code> with information from state <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
+<p>All three smoothers call their filter’s <code class="docutils literal notranslate"><span class="pre">predict</span></code> method and then apply
+the <a class="reference internal" href="kalmankit.utils.html#kalmankit.utils._smooth_update" title="kalmankit.utils._smooth_update"><code class="xref py py-func docutils literal notranslate"><span class="pre">shared</span> <span class="pre">RTS</span> <span class="pre">correction</span></code></a>.
+For the UKF, <code class="docutils literal notranslate"><span class="pre">predict(...,</span> <span class="pre">return_cross_covariance=True)</span></code> also returns
+the covariance between the filtered state and its prediction. That extra
+matrix determines how information at the next time step refines the current
+state. The default <code class="docutils literal notranslate"><span class="pre">predict</span></code> return remains <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">covariance)</span></code>.</p>
+<p>The default point generator uses <code class="docutils literal notranslate"><span class="pre">alpha=1</span></code>, <code class="docutils literal notranslate"><span class="pre">beta=0</span></code>, and <code class="docutils literal notranslate"><span class="pre">kappa=3-n</span></code>,
+matching pykalman’s additive UKF. Tests compare nonlinear filtering and
+smoothing with <code class="docutils literal notranslate"><span class="pre">pykalman.AdditiveUnscentedKalmanFilter</span></code> using relative
+tolerance <code class="docutils literal notranslate"><span class="pre">1e-9</span></code> and absolute tolerance <code class="docutils literal notranslate"><span class="pre">1e-11</span></code>. Because pykalman corrects
+its initial prior before making a transition, the comparison supplies an
+independently predicted prior to pykalman. Controls are bound into its
+time-varying transition functions.</p>
+<p>The observation transform uses fresh sigma points from the predicted
+covariance, including process noise. This matters even in a linear model:
+ignoring that noise would give the wrong observation uncertainty and gain.
+Independent checks require agreement with the standard Kalman filter for
+linear systems with controls and time-varying, correlated noise.</p>
+</section>
+<section id="numerical-scope">
+<h2>Numerical scope<a class="headerlink" href="#numerical-scope" title="Link to this heading">¶</a></h2>
+<p>Covariances used to generate points must be positive definite. Noise
+covariances may be positive semidefinite, including zero. The implementation
+uses NumPy’s lower Cholesky factor and takes its columns as point offsets.
+It uses linear solves for gains and symmetrizes calculated covariances to
+remove small rounding asymmetries. It does not add jitter or replace singular
+solves with pseudoinverses.</p>
+<p>Shapes, time lengths, finite values, covariance symmetry, and callback output
+dimensions are checked. Empty filtering returns empty arrays; smoothing
+requires at least one observation. Missing observations, wrapped angles,
+and manifold-valued states are not supported. The pendulum example uses
+ordinary, unwrapped angle coordinates.</p>
+</section>
+<section id="module-kalmankit.unscented">
+<span id="api"></span><h2>API<a class="headerlink" href="#module-kalmankit.unscented" title="Link to this heading">¶</a></h2>
+<p>Sigma points, the unscented transform, and additive unscented filtering.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kalmankit.unscented.</span></span><span class="sig-name descname"><span class="pre">MerweScaledSigmaPoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappa</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/kalmankit/unscented.html#MerweScaledSigmaPoints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Generate scaled sigma points with separate mean and covariance weights.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n</strong> (<em>int</em>) – State dimension, greater than zero.</p></li>
+<li><p><strong>alpha</strong> (<em>float, default=1</em>) – Positive spread parameter.</p></li>
+<li><p><strong>beta</strong> (<em>float, default=0</em>) – Nonnegative covariance correction. Two is a common Gaussian choice.</p></li>
+<li><p><strong>kappa</strong> (<em>float, optional</em>) – Secondary spread parameter. Defaults to <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">-</span> <span class="pre">n</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">weights_mean,</span> <span class="pre">weights_covariance</span></span></dt>
+<dd><p>Read-only weight arrays with shape <code class="docutils literal notranslate"><span class="pre">(2*n</span> <span class="pre">+</span> <span class="pre">1,)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p class="rubric">Notes</p>
+<p>With <span class="math notranslate nohighlight">\(c=\alpha^2(n+\kappa)&gt;0\)</span> and <span class="math notranslate nohighlight">\(\lambda=c-n\)</span>, the
+center weight is <span class="math notranslate nohighlight">\(W_0^m=\lambda/c\)</span>. Other mean weights are
+<span class="math notranslate nohighlight">\(1/(2c)\)</span>. Covariance weights match the mean weights except for
+<span class="math notranslate nohighlight">\(W_0^c=W_0^m+1-\alpha^2+\beta\)</span>.</p>
+<p>Defaults match pykalman’s additive UKF. Scaling parameters remain
+configurable; very small spreads can cause cancellation in weighted sums.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If the dimension or scaling parameters are invalid.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.alpha">
+<span class="sig-name descname"><span class="pre">alpha</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.alpha" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.beta">
+<span class="sig-name descname"><span class="pre">beta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.beta" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.kappa">
+<span class="sig-name descname"><span class="pre">kappa</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.kappa" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.n">
+<span class="sig-name descname"><span class="pre">n</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.n" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.sigma_points">
+<span class="sig-name descname"><span class="pre">sigma_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covariance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#MerweScaledSigmaPoints.sigma_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.sigma_points" title="Link to this definition">¶</a></dt>
+<dd><p>Place points around a mean using columns of a Cholesky factor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mean</strong> (<em>numpy.ndarray, shape (n,)</em>) – Distribution mean.</p></li>
+<li><p><strong>covariance</strong> (<em>numpy.ndarray, shape (n, n)</em>) – Symmetric positive definite covariance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray, shape (2*n + 1, n)</em> – The center, positive offsets, and negative offsets, in that order.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – If shapes, finite values, or covariance symmetry are invalid.</p></li>
+<li><p><strong>numpy.linalg.LinAlgError</strong> – If the covariance is not positive definite. No jitter is added.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.weights_covariance">
+<span class="sig-name descname"><span class="pre">weights_covariance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.weights_covariance" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.MerweScaledSigmaPoints.weights_mean">
+<span class="sig-name descname"><span class="pre">weights_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.MerweScaledSigmaPoints.weights_mean" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">kalmankit.unscented.</span></span><span class="sig-name descname"><span class="pre">UnscentedKalmanFilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Q</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints" title="kalmankit.unscented.MerweScaledSigmaPoints"><span class="pre">MerweScaledSigmaPoints</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/kalmankit/unscented.html#UnscentedKalmanFilter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Unscented filtering and RTS smoothing with additive Gaussian noise.</p>
+<p>The model is <span class="math notranslate nohighlight">\(x_k=f(x_{k-1},u_k)+q_k\)</span> and
+<span class="math notranslate nohighlight">\(z_k=h(x_k)+r_k\)</span>, with covariances <span class="math notranslate nohighlight">\(Q_k\)</span> and <span class="math notranslate nohighlight">\(R_k\)</span>.
+No Jacobians are required. All sigma-point operations use ordinary vector
+means and differences; wrapped angles are not supported.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xk</strong> (<em>numpy.ndarray, shape (n,)</em>) – Initial state mean, before the first prediction.</p></li>
+<li><p><strong>Pk</strong> (<em>numpy.ndarray, shape (n, n)</em>) – Initial positive definite covariance.</p></li>
+<li><p><strong>Q</strong> (<em>numpy.ndarray, shape (T, n, n)</em>) – Process noise covariances. Index <code class="docutils literal notranslate"><span class="pre">k</span></code> describes the transition into
+observation <code class="docutils literal notranslate"><span class="pre">k</span></code>, including index zero.</p></li>
+<li><p><strong>R</strong> (<em>numpy.ndarray, shape (T, m, m)</em>) – Observation noise covariances. <code class="docutils literal notranslate"><span class="pre">m</span></code> is the observation dimension.
+For one-dimensional noise, <code class="docutils literal notranslate"><span class="pre">Q</span></code> and <code class="docutils literal notranslate"><span class="pre">R</span></code> may have shape <code class="docutils literal notranslate"><span class="pre">(T,)</span></code>.</p></li>
+<li><p><strong>f</strong> (<em>callable</em>) – Transition <code class="docutils literal notranslate"><span class="pre">f(x,</span> <span class="pre">u)</span></code> returning shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>. <code class="docutils literal notranslate"><span class="pre">u</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>
+when no controls are supplied.</p></li>
+<li><p><strong>h</strong> (<em>callable</em>) – Observation <code class="docutils literal notranslate"><span class="pre">h(x)</span></code> returning shape <code class="docutils literal notranslate"><span class="pre">(m,)</span></code>.</p></li>
+<li><p><strong>points</strong> (<em>MerweScaledSigmaPoints, optional</em>) – Sigma-point configuration. Its dimension must match <code class="docutils literal notranslate"><span class="pre">xk</span></code>.
+Defaults match pykalman’s additive unscented filter.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If shapes, dimensions, finite values, or noise covariances are invalid.</p></li>
+<li><p><strong>numpy.linalg.LinAlgError</strong> – If the initial covariance is not positive definite.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Filtering predicts before every observation. To compare with pykalman,
+predict once and supply that mean and covariance as its initial prior.
+Sigma points are regenerated after adding process noise so the observation
+transform includes that uncertainty. Linear solves compute gains; singular
+innovation covariances raise an error rather than use a pseudoinverse.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.Pk">
+<span class="sig-name descname"><span class="pre">Pk</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.Pk" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.Q">
+<span class="sig-name descname"><span class="pre">Q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.Q" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.R">
+<span class="sig-name descname"><span class="pre">R</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.R" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.f">
+<span class="sig-name descname"><span class="pre">f</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.f" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.filter">
+<span class="sig-name descname"><span class="pre">filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#UnscentedKalmanFilter.filter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.filter" title="Link to this definition">¶</a></dt>
+<dd><p>Filter observations, restarting from <code class="docutils literal notranslate"><span class="pre">xk</span></code> and <code class="docutils literal notranslate"><span class="pre">Pk</span></code> each call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Z</strong> (<em>numpy.ndarray, shape (T, m)</em>) – Finite observations; shape <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> is also accepted when <code class="docutils literal notranslate"><span class="pre">m=1</span></code>.</p></li>
+<li><p><strong>U</strong> (<em>numpy.ndarray, optional</em>) – Finite control sequence of time length <code class="docutils literal notranslate"><span class="pre">T</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>states, covariances</strong> (<em>numpy.ndarray</em>) – Arrays of shapes <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n)</span></code> and <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n,</span> <span class="pre">n)</span></code>. Empty input returns
+empty arrays and clears the gain history.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If dimensions, time lengths, or callback output shapes are invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.h">
+<span class="sig-name descname"><span class="pre">h</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.h" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.kalman_gains">
+<span class="sig-name descname"><span class="pre">kalman_gains</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.kalman_gains" title="Link to this definition">¶</a></dt>
+<dd><p>gains from the latest batch pass; filtering and smoothing reset them.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.observation_size">
+<span class="sig-name descname"><span class="pre">observation_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.observation_size" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.points">
+<span class="sig-name descname"><span class="pre">points</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints" title="kalmankit.unscented.MerweScaledSigmaPoints"><span class="pre">MerweScaledSigmaPoints</span></a></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.points" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Qk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_cross_covariance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#UnscentedKalmanFilter.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Predict state moments by passing sigma points through <code class="docutils literal notranslate"><span class="pre">f</span></code>.</p>
+<p>Let <span class="math notranslate nohighlight">\(\chi_i\)</span> represent the supplied mean <span class="math notranslate nohighlight">\(x_k\)</span> and
+covariance <span class="math notranslate nohighlight">\(P_k\)</span>. With control <span class="math notranslate nohighlight">\(u_k\)</span>, prediction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}y_i &amp;= f(\chi_i,u_k), \\
+\bar{x} &amp;= \sum_i W_i^m y_i, \\
+\bar{P} &amp;= \sum_i W_i^c (y_i-\bar{x})(y_i-\bar{x})^T + Q_k.\end{split}\]</div>
+</div>
+<p>The weights <span class="math notranslate nohighlight">\(W_i^m\)</span> and <span class="math notranslate nohighlight">\(W_i^c\)</span> come from <code class="docutils literal notranslate"><span class="pre">points</span></code>.
+The independent additive process noise has covariance <span class="math notranslate nohighlight">\(Q_k\)</span>.
+This method does not change the configured initial state or gain
+history.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xk, Pk</strong> (<em>numpy.ndarray</em>) – Previous mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and positive definite covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code>.</p></li>
+<li><p><strong>uk</strong> (<em>numpy.ndarray or None</em>) – Control argument passed to <code class="docutils literal notranslate"><span class="pre">f</span></code>.</p></li>
+<li><p><strong>Qk</strong> (<em>numpy.ndarray, shape (n, n)</em>) – Positive semidefinite process noise covariance.</p></li>
+<li><p><strong>return_cross_covariance</strong> (<em>bool, default=False</em>) – Also return the covariance between the input state and its
+prediction. The RTS smoother uses this extra result.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul>
+<li><p><strong>mean, covariance</strong> (<em>numpy.ndarray</em>) – Predicted moments with shapes <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code>.</p></li>
+<li><p><strong>cross_covariance</strong> (<em>numpy.ndarray, shape (n, n), optional</em>) – Returned only when <code class="docutils literal notranslate"><span class="pre">return_cross_covariance</span></code> is true. For input
+points <span class="math notranslate nohighlight">\(\chi_i\)</span> and propagated points <span class="math notranslate nohighlight">\(y_i\)</span>,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[C = \sum_i W_i^c (\chi_i-x_k)(y_i-\bar{x})^T.\]</div>
+</div>
+<p>Independent additive process noise does not contribute to
+this cross covariance.</p>
+</li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – If input shapes, finite values, covariance checks, or transition
+    callback output validation fail.</p></li>
+<li><p><strong>numpy.linalg.LinAlgError</strong> – If <code class="docutils literal notranslate"><span class="pre">Pk</span></code> is not positive definite.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.smooth">
+<span class="sig-name descname"><span class="pre">smooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#UnscentedKalmanFilter.smooth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.smooth" title="Link to this definition">¶</a></dt>
+<dd><p>Run an additive unscented RTS backward pass after filtering.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>Z, U</strong> (<em>numpy.ndarray</em>) – Observations and optional controls, as in <a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.filter" title="kalmankit.unscented.UnscentedKalmanFilter.filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">filter()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>states, covariances</strong> (<em>numpy.ndarray</em>) – Smoothed arrays of shapes <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n)</span></code> and <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">n,</span> <span class="pre">n)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If no observations are supplied, or filtering inputs are invalid.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>The transition from filtered state <code class="docutils literal notranslate"><span class="pre">k</span></code> to <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code> uses <code class="docutils literal notranslate"><span class="pre">Q[k+1]</span></code>
+and <code class="docutils literal notranslate"><span class="pre">U[k+1]</span></code>. The cross covariance comes from transforming the
+filtered sigma points; it excludes independent additive process noise.
+Prediction calls <a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.predict" title="kalmankit.unscented.UnscentedKalmanFilter.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">return_cross_covariance=True</span></code>.
+The backward correction follows <a class="reference internal" href="kalmankit.utils.html#kalmankit.utils._smooth_update" title="kalmankit.utils._smooth_update"><code class="xref py py-func docutils literal notranslate"><span class="pre">kalmankit.utils._smooth_update()</span></code></a>,
+rather than the measurement correction in <a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.update" title="kalmankit.unscented.UnscentedKalmanFilter.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.state_size">
+<span class="sig-name descname"><span class="pre">state_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.state_size" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Pk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Rk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#UnscentedKalmanFilter.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.update" title="Link to this definition">¶</a></dt>
+<dd><p>Correct predicted moments using an observation and append the gain.</p>
+<p>Generate fresh sigma points <span class="math notranslate nohighlight">\(\chi_i\)</span> from the supplied prior
+mean <span class="math notranslate nohighlight">\(x^-\)</span> and covariance <span class="math notranslate nohighlight">\(P^-\)</span>, including process noise.
+Map them through the observation function:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}z_i &amp;= h(\chi_i), \\
+\bar{z} &amp;= \sum_i W_i^m z_i, \\
+S &amp;= \sum_i W_i^c (z_i-\bar{z})(z_i-\bar{z})^T + R_k, \\
+C &amp;= \sum_i W_i^c (\chi_i-x^-)(z_i-\bar{z})^T.\end{split}\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(S\)</span> is the predicted observation covariance and <span class="math notranslate nohighlight">\(C\)</span>
+the state-observation cross covariance. For measurement <span class="math notranslate nohighlight">\(z_k\)</span>,
+the gain and corrected moments are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}K &amp;= C S^{-1}, \\
+x^+ &amp;= x^- + K(z_k-\bar{z}), \\
+P^+ &amp;= P^- - K S K^T.\end{split}\]</div>
+</div>
+<p>A linear solve computes <span class="math notranslate nohighlight">\(K\)</span> without forming an inverse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xk, Pk</strong> (<em>numpy.ndarray</em>) – Prior mean <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and positive definite covariance <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code>.</p></li>
+<li><p><strong>zk</strong> (<em>numpy.ndarray, shape (m,)</em>) – Finite observation vector.</p></li>
+<li><p><strong>Rk</strong> (<em>numpy.ndarray, shape (m, m)</em>) – Positive semidefinite observation noise covariance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>mean, covariance</strong> (<em>numpy.ndarray</em>) – Corrected moments with shapes <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – If input validation or observation callback validation fails.</p></li>
+<li><p><strong>numpy.linalg.LinAlgError</strong> – If the prior or innovation covariance is singular.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="kalmankit.unscented.UnscentedKalmanFilter.xk">
+<span class="sig-name descname"><span class="pre">xk</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#kalmankit.unscented.UnscentedKalmanFilter.xk" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="kalmankit.unscented.unscented_transform">
+<span class="sig-prename descclassname"><span class="pre">kalmankit.unscented.</span></span><span class="sig-name descname"><span class="pre">unscented_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights_mean</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights_covariance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise_covariance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/kalmankit/unscented.html#unscented_transform"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#kalmankit.unscented.unscented_transform" title="Link to this definition">¶</a></dt>
+<dd><p>Recover a mean and covariance from already transformed sigma points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>points</strong> (<em>numpy.ndarray, shape (s, d)</em>) – <code class="docutils literal notranslate"><span class="pre">s</span></code> transformed points in <code class="docutils literal notranslate"><span class="pre">d</span></code> output dimensions.</p></li>
+<li><p><strong>weights_mean, weights_covariance</strong> (<em>numpy.ndarray, shape (s,)</em>) – Mean and covariance weights. Mean weights must sum to one.</p></li>
+<li><p><strong>noise_covariance</strong> (<em>numpy.ndarray, shape (d, d), optional</em>) – Additive noise covariance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>mean</strong> (<em>numpy.ndarray, shape (d,)</em>) – <span class="math notranslate nohighlight">\(\mu=\sum_i W_i^m y_i\)</span>.</p></li>
+<li><p><strong>covariance</strong> (<em>numpy.ndarray, shape (d, d)</em>) – <span class="math notranslate nohighlight">\(\sum_i W_i^c(y_i-\mu)(y_i-\mu)^T+N\)</span>, where <span class="math notranslate nohighlight">\(N\)</span>
+is the optional additive noise covariance.</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If inputs have invalid shapes, weights, or nonfinite values.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Ordinary vector means and differences are used. Wrapped angles and
+manifold-valued states are outside this API’s scope.</p>
+</dd></dl>
+
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="kalmankit.utils.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">kalmankit.utils module</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="kalmankit.extended.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">kalmankit.extended module</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Alejandro Pérez-Sanjuán
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Unscented filtering</a><ul>
+<li><a class="reference internal" href="#transform-a-distribution">Transform a distribution</a></li>
+<li><a class="reference internal" href="#filter-and-smooth-a-sequence">Filter and smooth a sequence</a></li>
+<li><a class="reference internal" href="#time-indexing-and-reference-comparisons">Time indexing and reference comparisons</a></li>
+<li><a class="reference internal" href="#numerical-scope">Numerical scope</a></li>
+<li><a class="reference internal" href="#module-kalmankit.unscented">API</a><ul>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints</span></code></a><ul>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.alpha"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.alpha</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.beta"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.beta</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.kappa"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.kappa</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.n"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.n</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.sigma_points"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.sigma_points()</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.weights_covariance"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.weights_covariance</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.MerweScaledSigmaPoints.weights_mean"><code class="docutils literal notranslate"><span class="pre">MerweScaledSigmaPoints.weights_mean</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter</span></code></a><ul>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.Pk"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.Pk</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.Q"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.Q</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.R"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.R</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.f"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.f</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.filter"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.filter()</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.h"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.h</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.kalman_gains"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.kalman_gains</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.observation_size"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.observation_size</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.points"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.points</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.predict"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.predict()</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.smooth"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.smooth()</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.state_size"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.state_size</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.update"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.update()</span></code></a></li>
+<li><a class="reference internal" href="#kalmankit.unscented.UnscentedKalmanFilter.xk"><code class="docutils literal notranslate"><span class="pre">UnscentedKalmanFilter.xk</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#kalmankit.unscented.unscented_transform"><code class="docutils literal notranslate"><span class="pre">unscented_transform()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=2da6103b"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

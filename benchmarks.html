@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API reference" href="api.html"><link rel="prev" title="Quick Start" href="quickstart.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="API reference" href="api.html"><link rel="prev" title="Quickstart" href="quickstart.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Filtering benchmarks - kalmankit 2.0.1+6.g4146ce4 documentation</title>
+        <title>Filtering benchmarks - kalmankit 2.0.1+10.g6f339de documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+10.g6f339de documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+10.g6f339de documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -193,11 +193,12 @@
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.unscented.html">Unscented filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
@@ -245,28 +246,62 @@
 This page measures the time needed to process a complete sequence. We vary
 the number of state variables, <span class="math notranslate nohighlight">\(n\)</span>, and the number of observations,
 <span class="math notranslate nohighlight">\(T\)</span>, while keeping the model construction and numerical settings fixed.</p>
-<p>We compare kalmankit’s standard and extended filters with upstream
-<a class="reference external" href="https://github.com/pykalman/pykalman">pykalman</a>. pykalman has no extended
-Kalman filter. To give all three implementations the same equations, we use
-a linear model. The extended filter receives linear functions and their exact
-Jacobians, so it should recover the standard filter’s result. These timings
-measure that linear limit; nonlinear functions and Jacobians can have very
-different costs.</p>
+<p>We compare kalmankit’s standard, extended, and unscented filters with
+upstream <a class="reference external" href="https://github.com/pykalman/pykalman">pykalman</a>’s standard and
+additive unscented filters. pykalman has no extended Kalman filter. To give
+all five implementations the same equations, we use a linear model. The EKF
+receives linear functions and their exact Jacobians. Both UKFs use matching
+sigma-point defaults and additive noise. All five should recover the standard
+filter’s result. These timings measure that linear limit; nonlinear model
+functions and Jacobians can have very different costs.</p>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
+<p>Each filter has its own figure. Lines show median runtime; shaded bands span
+the 25th to 75th percentiles of nine timed passes. Both axes use logarithmic
+scales. Lower is faster. The figures use serif text and mathematical labels,
+with vector output and no external LaTeX installation.</p>
+<section id="standard-kalman-filter">
+<h3>Standard Kalman filter<a class="headerlink" href="#standard-kalman-filter" title="Link to this heading">¶</a></h3>
+<p>Both libraries apply the standard Kalman equations to the shared linear model.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="_images/filter-speed.svg"><img alt="Median filtering runtime against state dimension and observation count" src="_images/filter-speed.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="_images/standard-speed.svg"><img alt="Standard Kalman filter runtime versus pykalman across state sizes and sequence lengths" src="_images/standard-speed.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Lines show median runtime. Shaded bands span the 25th to 75th percentiles
-of nine timed passes. Both axes use logarithmic scales. Lower is faster.
-The plots use serif text and mathematical labels, with vector output and
-no external LaTeX installation.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Standard filtering: kalmankit versus pykalman.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div class="table-wrapper docutils container" id="id2">
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Median time per complete filtering pass (ms)</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+</section>
+<section id="extended-kalman-filter">
+<h3>Extended Kalman filter<a class="headerlink" href="#extended-kalman-filter" title="Link to this heading">¶</a></h3>
+<p>kalmankit’s extended filter receives the same linear model as functions and
+exact Jacobians. Its reference is pykalman’s standard filter, which solves
+this particular model exactly. This comparison measures the EKF’s linear
+limit, rather than performance on a nonlinear model.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="_images/extended-speed.svg"><img alt="Extended Kalman filter runtime versus pykalman's standard filter on the same linear model" src="_images/extended-speed.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Extended filtering: kalmankit EKF versus the pykalman KF linear reference.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="unscented-kalman-filter">
+<h3>Unscented Kalman filter<a class="headerlink" href="#unscented-kalman-filter" title="Link to this heading">¶</a></h3>
+<p>Both libraries use additive unscented filters with matching sigma-point
+settings and the same model functions.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="_images/unscented-speed.svg"><img alt="Unscented Kalman filter runtime versus pykalman across state sizes and sequence lengths" src="_images/unscented-speed.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Unscented filtering: kalmankit versus pykalman’s additive UKF.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="median-times">
+<h3>Median times<a class="headerlink" href="#median-times" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Median time per complete filtering pass (ms)</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Sweep</p></th>
 <th class="head"><p>n</p></th>
@@ -274,85 +309,109 @@ no external LaTeX installation.</span><a class="headerlink" href="#id1" title="L
 <th class="head"><p>kalmankit KF</p></th>
 <th class="head"><p>kalmankit EKF</p></th>
 <th class="head"><p>pykalman KF</p></th>
+<th class="head"><p>kalmankit UKF</p></th>
+<th class="head"><p>pykalman UKF</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>dimension</p></td>
 <td><p>1</p></td>
 <td><p>256</p></td>
-<td><p>2.082</p></td>
-<td><p>1.958</p></td>
-<td><p>7.760</p></td>
+<td><p>3.361</p></td>
+<td><p>3.172</p></td>
+<td><p>12.779</p></td>
+<td><p>33.321</p></td>
+<td><p>24.661</p></td>
 </tr>
 <tr class="row-odd"><td><p>dimension</p></td>
 <td><p>2</p></td>
 <td><p>256</p></td>
-<td><p>2.314</p></td>
-<td><p>2.111</p></td>
-<td><p>8.329</p></td>
+<td><p>3.738</p></td>
+<td><p>3.374</p></td>
+<td><p>13.958</p></td>
+<td><p>40.297</p></td>
+<td><p>27.918</p></td>
 </tr>
 <tr class="row-even"><td><p>dimension</p></td>
 <td><p>4</p></td>
 <td><p>256</p></td>
-<td><p>2.371</p></td>
-<td><p>2.175</p></td>
-<td><p>8.638</p></td>
+<td><p>3.787</p></td>
+<td><p>3.425</p></td>
+<td><p>14.023</p></td>
+<td><p>44.320</p></td>
+<td><p>29.987</p></td>
 </tr>
 <tr class="row-odd"><td><p>dimension</p></td>
 <td><p>8</p></td>
 <td><p>256</p></td>
-<td><p>3.994</p></td>
-<td><p>3.716</p></td>
-<td><p>13.269</p></td>
+<td><p>5.014</p></td>
+<td><p>4.590</p></td>
+<td><p>17.628</p></td>
+<td><p>54.708</p></td>
+<td><p>38.642</p></td>
 </tr>
 <tr class="row-even"><td><p>dimension</p></td>
 <td><p>16</p></td>
 <td><p>256</p></td>
-<td><p>5.213</p></td>
-<td><p>4.817</p></td>
-<td><p>18.441</p></td>
+<td><p>6.621</p></td>
+<td><p>5.847</p></td>
+<td><p>24.862</p></td>
+<td><p>77.117</p></td>
+<td><p>57.417</p></td>
 </tr>
 <tr class="row-odd"><td><p>dimension</p></td>
 <td><p>32</p></td>
 <td><p>256</p></td>
-<td><p>8.065</p></td>
-<td><p>7.484</p></td>
-<td><p>33.150</p></td>
+<td><p>9.937</p></td>
+<td><p>8.931</p></td>
+<td><p>45.923</p></td>
+<td><p>154.381</p></td>
+<td><p>118.541</p></td>
 </tr>
 <tr class="row-even"><td><p>dimension</p></td>
 <td><p>64</p></td>
 <td><p>256</p></td>
-<td><p>15.736</p></td>
-<td><p>14.437</p></td>
-<td><p>101.721</p></td>
+<td><p>21.167</p></td>
+<td><p>18.932</p></td>
+<td><p>134.857</p></td>
+<td><p>395.944</p></td>
+<td><p>289.139</p></td>
 </tr>
 <tr class="row-odd"><td><p>length</p></td>
 <td><p>4</p></td>
 <td><p>64</p></td>
-<td><p>0.623</p></td>
-<td><p>0.572</p></td>
-<td><p>2.315</p></td>
+<td><p>0.959</p></td>
+<td><p>0.862</p></td>
+<td><p>3.568</p></td>
+<td><p>10.472</p></td>
+<td><p>7.513</p></td>
 </tr>
 <tr class="row-even"><td><p>length</p></td>
 <td><p>4</p></td>
 <td><p>256</p></td>
-<td><p>2.455</p></td>
-<td><p>2.244</p></td>
-<td><p>8.732</p></td>
+<td><p>3.713</p></td>
+<td><p>3.383</p></td>
+<td><p>13.608</p></td>
+<td><p>43.058</p></td>
+<td><p>29.549</p></td>
 </tr>
 <tr class="row-odd"><td><p>length</p></td>
 <td><p>4</p></td>
 <td><p>1024</p></td>
-<td><p>9.837</p></td>
-<td><p>9.039</p></td>
-<td><p>34.862</p></td>
+<td><p>14.720</p></td>
+<td><p>13.566</p></td>
+<td><p>54.078</p></td>
+<td><p>173.374</p></td>
+<td><p>117.181</p></td>
 </tr>
 <tr class="row-even"><td><p>length</p></td>
 <td><p>4</p></td>
 <td><p>4096</p></td>
-<td><p>38.935</p></td>
-<td><p>35.593</p></td>
-<td><p>138.775</p></td>
+<td><p>58.857</p></td>
+<td><p>52.721</p></td>
+<td><p>218.788</p></td>
+<td><p>712.486</p></td>
+<td><p>472.694</p></td>
 </tr>
 </tbody>
 </table>
@@ -367,6 +426,11 @@ are positive definite. Output agreement here does not establish equivalent
 behavior for singular systems. The extended filter can be slightly faster
 than the standard filter on this workload because their control-handling
 paths differ, even though the EKF evaluates callbacks.</p>
+<p>The kalmankit UKF also validates covariance matrices and callback outputs
+through the public step methods. That validation is included in its batch
+timings. Its current implementation prioritizes clear failure on invalid
+inputs; the plot does not isolate the cost of the unscented equations alone.</p>
+</section>
 </section>
 <section id="the-shared-model">
 <h2>The shared model<a class="headerlink" href="#the-shared-model" title="Link to this heading">¶</a></h2>
@@ -393,10 +457,14 @@ largest singular value of <span class="math notranslate nohighlight">\(G\)</span
 The dense matrices exercise interactions between state variables, and the
 noise covariances are positive definite. The initial mean is a standard
 normal vector and the initial covariance is <span class="math notranslate nohighlight">\(I\)</span>. One simulated sequence
-is shared by all three filters at each size.</p>
+is shared by all five filters at each size.</p>
 <p>The EKF uses <span class="math notranslate nohighlight">\(f(x,u)=Ax\)</span> and <span class="math notranslate nohighlight">\(h(x)=Hx\)</span>, with Jacobians <span class="math notranslate nohighlight">\(A\)</span>
 and <span class="math notranslate nohighlight">\(H\)</span>. Matrices are constant over time but supplied with the time axes
 expected by each batch API.</p>
+<p>Both UKFs use <code class="docutils literal notranslate"><span class="pre">alpha=1</span></code>, <code class="docutils literal notranslate"><span class="pre">beta=0</span></code>, and <code class="docutils literal notranslate"><span class="pre">kappa=3-n</span></code>. They regenerate
+observation sigma points after adding process noise. The UKF evaluates the
+transition and observation functions at <span class="math notranslate nohighlight">\(2n+1\)</span> points each step; the
+standard and extended filters use the matrices directly or through Jacobians.</p>
 </section>
 <section id="aligning-the-first-observation">
 <h2>Aligning the first observation<a class="headerlink" href="#aligning-the-first-observation" title="Link to this heading">¶</a></h2>
@@ -431,12 +499,14 @@ run in the same process under the same settings.</p>
 </section>
 <section id="reference-environment">
 <h2>Reference environment<a class="headerlink" href="#reference-environment" title="Link to this heading">¶</a></h2>
-<p>Recorded on 2027-01-01T19:29:06.629263+00:00.</p>
+<p>Recorded on 2027-01-01T20:59:37.657700+00:00.</p>
 <p>Platform: macOS-26.6.2-arm64-arm-64bit; 10 logical CPUs.
 Python: 3.12.13. All arrays use float64.</p>
-<p>Package versions: kalmankit 2.0.1+0.gc1c37a7.dirty; numpy 2.6.0; scipy 1.18.1; pykalman 0.11.2; matplotlib 3.11.2; threadpoolctl 3.8.0.</p>
-<p>The <a class="reference download internal" download="" href="_downloads/7739dd2f254be152ca7742147856f4f9/filter-speed.pdf"><code class="xref download docutils literal notranslate"><span class="pre">PDF</span> <span class="pre">figure</span></code></a> is suitable
-for inclusion in a report.</p>
+<p>Package versions: kalmankit 2.0.1+7.gcd88634.dirty; numpy 2.6.0; scipy 1.18.1; pykalman 0.11.2; matplotlib 3.11.2; threadpoolctl 3.8.0.</p>
+<p>Download the vector figures for reports:
+<a class="reference download internal" download="" href="_downloads/d8a101f784e105ce085c0180f7268b46/standard-speed.pdf"><code class="xref download docutils literal notranslate"><span class="pre">standard</span></code></a>,
+<a class="reference download internal" download="" href="_downloads/0e435aa0dc26f6ae70c47f07fa023da6/extended-speed.pdf"><code class="xref download docutils literal notranslate"><span class="pre">extended</span></code></a>, and
+<a class="reference download internal" download="" href="_downloads/ade50d050f9eec14b39aded53bfbb432/unscented-speed.pdf"><code class="xref download docutils literal notranslate"><span class="pre">unscented</span></code></a>.</p>
 </section>
 <section id="local-benchmark-files">
 <h2>Local benchmark files<a class="headerlink" href="#local-benchmark-files" title="Link to this heading">¶</a></h2>
@@ -480,7 +550,7 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Quick Start</div>
+                <div class="title">Quickstart</div>
                 
               </div>
             </a>
@@ -515,7 +585,13 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Filtering benchmarks</a><ul>
-<li><a class="reference internal" href="#results">Results</a></li>
+<li><a class="reference internal" href="#results">Results</a><ul>
+<li><a class="reference internal" href="#standard-kalman-filter">Standard Kalman filter</a></li>
+<li><a class="reference internal" href="#extended-kalman-filter">Extended Kalman filter</a></li>
+<li><a class="reference internal" href="#unscented-kalman-filter">Unscented Kalman filter</a></li>
+<li><a class="reference internal" href="#median-times">Median times</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#the-shared-model">The shared model</a></li>
 <li><a class="reference internal" href="#aligning-the-first-observation">Aligning the first observation</a></li>
 <li><a class="reference internal" href="#what-is-timed">What is timed</a></li>
@@ -533,7 +609,7 @@ uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> <
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
+</div><script src="_static/documentation_options.js?v=2da6103b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

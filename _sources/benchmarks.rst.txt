@@ -6,25 +6,62 @@ This page measures the time needed to process a complete sequence. We vary
 the number of state variables, :math:`n`, and the number of observations,
 :math:`T`, while keeping the model construction and numerical settings fixed.
 
-We compare kalmankit's standard and extended filters with upstream
-`pykalman <https://github.com/pykalman/pykalman>`_. pykalman has no extended
-Kalman filter. To give all three implementations the same equations, we use
-a linear model. The extended filter receives linear functions and their exact
-Jacobians, so it should recover the standard filter's result. These timings
-measure that linear limit; nonlinear functions and Jacobians can have very
-different costs.
+We compare kalmankit's standard, extended, and unscented filters with
+upstream `pykalman <https://github.com/pykalman/pykalman>`_'s standard and
+additive unscented filters. pykalman has no extended Kalman filter. To give
+all five implementations the same equations, we use a linear model. The EKF
+receives linear functions and their exact Jacobians. Both UKFs use matching
+sigma-point defaults and additive noise. All five should recover the standard
+filter's result. These timings measure that linear limit; nonlinear model
+functions and Jacobians can have very different costs.
 
 Results
 -------
 
-.. figure:: _static/benchmarks/filter-speed.svg
-   :alt: Median filtering runtime against state dimension and observation count
+Each filter has its own figure. Lines show median runtime; shaded bands span
+the 25th to 75th percentiles of nine timed passes. Both axes use logarithmic
+scales. Lower is faster. The figures use serif text and mathematical labels,
+with vector output and no external LaTeX installation.
+
+Standard Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~
+
+Both libraries apply the standard Kalman equations to the shared linear model.
+
+.. figure:: _static/benchmarks/standard-speed.svg
+   :alt: Standard Kalman filter runtime versus pykalman across state sizes and sequence lengths
    :width: 100%
 
-   Lines show median runtime. Shaded bands span the 25th to 75th percentiles
-   of nine timed passes. Both axes use logarithmic scales. Lower is faster.
-   The plots use serif text and mathematical labels, with vector output and
-   no external LaTeX installation.
+   Standard filtering: kalmankit versus pykalman.
+
+Extended Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~
+
+kalmankit's extended filter receives the same linear model as functions and
+exact Jacobians. Its reference is pykalman's standard filter, which solves
+this particular model exactly. This comparison measures the EKF's linear
+limit, rather than performance on a nonlinear model.
+
+.. figure:: _static/benchmarks/extended-speed.svg
+   :alt: Extended Kalman filter runtime versus pykalman's standard filter on the same linear model
+   :width: 100%
+
+   Extended filtering: kalmankit EKF versus the pykalman KF linear reference.
+
+Unscented Kalman filter
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Both libraries use additive unscented filters with matching sigma-point
+settings and the same model functions.
+
+.. figure:: _static/benchmarks/unscented-speed.svg
+   :alt: Unscented Kalman filter runtime versus pykalman across state sizes and sequence lengths
+   :width: 100%
+
+   Unscented filtering: kalmankit versus pykalman's additive UKF.
+
+Median times
+~~~~~~~~~~~~
 
 .. include:: _generated/benchmark-table.rst
 
@@ -39,6 +76,11 @@ are positive definite. Output agreement here does not establish equivalent
 behavior for singular systems. The extended filter can be slightly faster
 than the standard filter on this workload because their control-handling
 paths differ, even though the EKF evaluates callbacks.
+
+The kalmankit UKF also validates covariance matrices and callback outputs
+through the public step methods. That validation is included in its batch
+timings. Its current implementation prioritizes clear failure on invalid
+inputs; the plot does not isolate the cost of the unscented equations alone.
 
 The shared model
 ----------------
@@ -69,11 +111,16 @@ largest singular value of :math:`G`. This scaling keeps the transition stable.
 The dense matrices exercise interactions between state variables, and the
 noise covariances are positive definite. The initial mean is a standard
 normal vector and the initial covariance is :math:`I`. One simulated sequence
-is shared by all three filters at each size.
+is shared by all five filters at each size.
 
 The EKF uses :math:`f(x,u)=Ax` and :math:`h(x)=Hx`, with Jacobians :math:`A`
 and :math:`H`. Matrices are constant over time but supplied with the time axes
 expected by each batch API.
+
+Both UKFs use ``alpha=1``, ``beta=0``, and ``kappa=3-n``. They regenerate
+observation sigma points after adding process noise. The UKF evaluates the
+transition and observation functions at :math:`2n+1` points each step; the
+standard and extended filters use the matrices directly or through Jacobians.
 
 Aligning the first observation
 ------------------------------
@@ -116,8 +163,10 @@ Reference environment
 
 .. include:: _generated/benchmark-environment.rst
 
-The :download:`PDF figure <_static/benchmarks/filter-speed.pdf>` is suitable
-for inclusion in a report.
+Download the vector figures for reports:
+:download:`standard <_static/benchmarks/standard-speed.pdf>`,
+:download:`extended <_static/benchmarks/extended-speed.pdf>`, and
+:download:`unscented <_static/benchmarks/unscented-speed.pdf>`.
 
 Local benchmark files
 ---------------------

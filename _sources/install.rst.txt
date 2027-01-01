@@ -23,9 +23,10 @@ Clone the repository and install all optional dependencies from its lockfile:
 
    git clone https://github.com/Xylambda/kalmankit.git
    cd kalmankit
-   uv sync --all-extras --locked
+   uv sync --all-extras --locked --python 3.12
    source .venv/bin/activate
 
+Development checks require Python 3.11 or newer because unref requires it.
 Run commands from the repository root. ``uv run --no-sync`` selects the local
 ``.venv`` even when the shell is not activated. Activate it in each new shell
 when running Python directly. After pulling dependency changes, run
@@ -49,7 +50,9 @@ Running checks
 .. code-block:: bash
 
    uv run --no-sync python -m pytest -v tests
-   uv run --no-sync flake8 src tests examples benchmarks
+   uv run --no-sync black -l 79 src
+   uv run --no-sync ruff check src tests examples
+   uv run --no-sync unref check
    uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 
 See :doc:`benchmarks` for the shared filtering workload and its measurements.
