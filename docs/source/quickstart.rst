@@ -1,115 +1,355 @@
-===========
-Quick Start
-===========
+Quickstart
+==========
 
-Welcome to `kalmankit` docs. This library implements a multidimensional
-Kalman Filter using NumPy.
+Imagine watching a thermometer. Its readings move a little even when the room
+stays at the same temperature. We would like to estimate the temperature,
+rather than follow every small movement of the sensor.
 
-The current version of the library supports the standard and extended Kalman
-Filter. To use them, one has to import the library and configure correctly the
-filter  parameters. Make sure the parameters configuration is correct or the
-filter will not work properly.
+A Kalman filter brings together two sources of information: a prediction
+from a model and a new observation. Its covariance records how uncertain
+that estimate is. A larger covariance means a wider range of plausible
+states. In one dimension, covariance is simply variance, the square of a
+standard deviation.
 
-We review in this page the basic usage of kalmankit library. We are going to
-define a Kalman Filter to act as a weighted moving average. For this example we
-will create a noisy sine wave function to generate noisy observations:
+We will start with a linear model, then introduce a curved model and explore
+two ways to follow it. Every section builds on the one before it. The complete
+:download:`runnable example <../../examples/quickstart.py>` contains all steps
+in order. After the :doc:`developer setup <install>`, run it with:
 
->>> import numpy as np
->>> import matplotlib.pyplot as plt
->>> from kalmankit import KalmanFilter
->>> 
->>> 
->>> def generate_func(start, end, step, beta, var):
-...     """
-...     Generate a noisy sine wave function
-...     
-...     Parameters
-...     ----------
-...     start : int
-...         Initial X value.
-...     end : int
-...         Final X value.
-...     step : float or int
-...         Space between values.
-...     beta : float or int
-...         Slope of the sine wave.
-...     var : float or int
-...         Noise variance.
-...         
-...     Returns
-...     -------
-...     out : numpy.array
-...         Noisy sine wave.
-...     """
-...     _space = np.arange(start=start, stop=end, step=step)
-...     _sin = np.sin(_space)
-... 
-...     out = np.array(
-...         [beta*x + var*np.random.randn() for x in range(len(_space))]
-...     )
-...     out += _sin
-...     return out
+.. code-block:: bash
 
->>> Z = generate_func(start=-10, end=10, step=0.1, beta=0.02, var=0.3)
+   uv run --no-sync python examples/quickstart.py
 
-Now we can define our filter and its parameters. The :math:`A` matrix 
-represents the transition matrix; it is the state-transition model we use to
-relate the state at time :math:`k-1` with the state at time :math:`k`. Because
-we want to model a martingale, the next state should be set to be the current 
-state (plus some noise that is added in the filter).
+Standard Kalman filter: a steady temperature
+--------------------------------------------
 
->>> A = np.expand_dims(np.ones((len(Z),1)), axis=1) # transition matrix
+1. Describe what we can observe
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Notice how we expanded the dimensions of the matrix to get a 1x1 matrix in each
-time step
+Our state has one number: the room temperature. We receive four noisy readings.
+Each row represents one time step; each column represents one observed
+quantity. We keep that second axis even though there is only one sensor.
 
-The :math:`B` matrix represents the control-input model. We will not use any
-of the control settings of the filter, so we are going to set them as `None`.
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # standard imports
+   :end-before: # standard model
 
->>> B = None
->>> U = None
+Expected output:
 
-The last model we have to define is the observation model, which maps the true 
-state space into the observed space. Because we want a 1 to 1 relationship, the
-model will be equal to the transition matrix.
+.. code-block:: text
 
->>> H = A.copy() # observation matrix
+   (4, 1)
 
-We also have to set the initial mean and covariance estimates so the loop can
-start somewhere.
+There are four times and one observation at each time. This explicit shape
+will also work when we later add more state variables or sensors.
 
->>> xk = np.array([[1]]) # initial mean estimate
->>> Pk = np.array([[1]]) # initial covariance estimate
+2. Give the filter a model
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The convergence process can be greatly improved by a good selection of values
-for these parameters.
+Between observations, we expect the temperature to stay close to its previous
+value. The sensor measures that temperature directly. Our model is
 
-Finally, we need to define the noise covariances. The :math:`Q` parameter is 
-the process noise covariance. Remember that :math:`q_{k} \sim \mathcal{N}(0, Q)`.
-Similarly, the :math:`R` is the measurement noise covariance, being that noise
-:math:`r_{k} \sim \mathcal{N}(0, R)`.
+.. math::
 
->>> Q = np.ones((len(Z))) * 0.005 # process noise covariance
->>> R = np.ones((len(Z))) * 0.01 # measurement noise covariance
+   x_k = x_{k-1} + q_k, \qquad z_k = x_k + r_k.
 
-Although the Kalman Filter can handle time-varying noise, in practice we use 
-the covariance mean value since is almost impossible to have a value at each
-time step.
+Here :math:`x_k` is temperature and :math:`z_k` is a sensor reading. The process
+noise :math:`q_k` allows small changes in the room. Measurement noise
+:math:`r_k` describes the sensor's uncertainty. Both have mean zero.
 
-Once everything is defined, we just have to instantiate the filter and pass all
-the parameters
+The transition matrix ``A`` and observation matrix ``H`` are therefore both
+one. ``Q`` and ``R`` hold the noise variances. We assume a sensor standard
+deviation of 0.3 degrees, so its variance is :math:`0.3^2=0.09`.
 
->>> kf = KalmanFilter(A=A, xk=xk, B=B, Pk=Pk, H=H, Q=Q, R=R)
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # standard model
+   :end-before: # standard initial state
 
-Then, we can call `filter` to filter the signal and the object will take care
-of the feedback-control loop.
+Each array has shape ``(T, 1, 1)``: a one-by-one matrix at each of the ``T``
+times. Constant matrices must be repeated along this time axis. Distinct
+entries would instead describe a model whose parameters change with time.
 
->>> states, errors = kf.filter(Z=Z, U=U)
+3. State what we believe before the first reading
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Both the standard and extended filters provide smoothing, which refines
-each estimate using later observations:
+Suppose our initial guess is 18 degrees, with a standard deviation of two
+degrees. That uncertainty is deliberately much larger than the sensor's.
 
->>> states, errors = kf.smooth(Z=Z, U=U)
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # standard initial state
+   :end-before: # standard filtering
 
-For more information about the notation, please read the corresponding
-documentation of each one of the filter options.
+The mean has shape ``(1,)``. Its covariance has shape ``(1, 1)`` and contains
+a variance of four, not a standard deviation of two.
+
+4. Combine predictions and observations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+We have no external control input, so ``B`` is ``None``. The filter predicts
+before every observation, including the first one, and then corrects that
+prediction with the sensor reading.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # standard filtering
+   :end-before: # standard smoothing
+
+Expected output:
+
+.. code-block:: text
+
+   (4, 1) (4, 1, 1)
+   [19.76, 20.09, 20.02, 20.08]
+
+The first estimate moves close to 19.8 because the sensor is more precise than
+our initial guess. Later estimates combine earlier information with each new
+reading. This is a model-based estimate, rather than a fixed-width moving
+average. The second returned array contains covariances, not absolute errors.
+
+5. Let later readings refine earlier estimates
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Filtering uses observations up to the current time. Smoothing also looks at
+later observations when revisiting an earlier state.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # standard smoothing
+   :end-before: # extended imports
+
+Expected output:
+
+.. code-block:: text
+
+   20.04
+   True
+
+The first estimate changes from 19.76 to about 20.04 when later readings become
+available. The last estimate stays the same: there are no later readings to
+add. Each batch call starts from ``x0`` and ``P0``, so calling ``smooth`` after
+``filter`` does not continue from the final filtered state.
+
+Extended Kalman filter: following a curve
+-----------------------------------------
+
+1. Introduce a nonlinear model
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Now consider a concentration that falls as a substance reacts. Imagine that
+the amount lost in a step is proportional to the square of the current
+concentration. For this example, choose the discrete model
+
+.. math::
+
+   x_k = f(x_{k-1}) + q_k,
+   \qquad f(x)=x-0.05x^2,
+   \qquad z_k=h(x_k)+r_k,
+   \qquad h(x)=x.
+
+Doubling the concentration makes the modeled loss four times as large.
+The relationship bends, so one constant transition matrix cannot describe it.
+The extended Kalman filter, or EKF, follows this curve by using its local
+slope near the current estimate.
+
+.. code-block:: python
+
+   from kalmankit import ExtendedKalmanFilter
+
+   def f(x, u):
+       return x - 0.05 * x**2
+
+   def h(x):
+       return x
+
+The library calls the transition as ``f(x, u)`` and the observation as ``h(x)``.
+Both return vectors. This example has no controls, so ``f`` ignores ``u``.
+
+2. Describe the slopes with Jacobians
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A Jacobian collects a function's first derivatives in a matrix. For one state
+variable, that matrix has just one entry. Differentiate our two functions:
+
+.. math::
+
+   \frac{df}{dx}=1-0.1x,
+   \qquad \frac{dh}{dx}=1.
+
+The slope of ``f`` changes with concentration. The EKF evaluates it at the
+current state estimate to predict how uncertainty spreads during the step.
+
+.. code-block:: python
+
+   def jacobian_A(x, u):
+       return np.array([[1.0 - 0.1 * x[0]]])
+
+   def jacobian_H(x):
+       return np.eye(1)
+
+The callback argument order matters: ``jacobian_A(x, u)`` takes the state and
+control, while ``jacobian_H(x)`` takes only the state. Each returns a matrix,
+not a scalar.
+
+3. Make observations of the modeled process
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+We can generate a small synthetic experiment whose hidden state is known.
+Start at concentration one. At each step, apply ``f``, add process noise with
+standard deviation 0.01, and make a sensor reading with standard deviation
+0.05. A fixed random seed makes the example repeatable.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # extended observations
+   :end-before: # extended model
+
+Expected output:
+
+.. code-block:: text
+
+   (30, 1)
+
+The first observation is taken after the first transition. That agrees with
+kalmankit's prediction-before-observation convention. ``truth`` is available
+only because this is a simulation; the filter receives ``Z`` alone.
+
+4. Configure the EKF
+~~~~~~~~~~~~~~~~~~~~
+
+Our initial estimate is 0.8, with standard deviation 0.2. The model and sensor
+noise arrays contain the squared standard deviations used above. Squaring
+these values is essential: covariance describes variance.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # extended model
+   :end-before: # extended filtering
+
+The callbacks replace the standard filter's fixed ``A`` and ``H`` matrices.
+The meaning of the initial state, noise arrays, and time axis stays the same.
+
+5. Read the estimate and its uncertainty
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # extended filtering
+   :end-before: # unscented imports
+
+Expected output:
+
+.. code-block:: text
+
+   (30, 1) (30, 1, 1)
+   [0.358]
+   [0.367]
+
+The final estimate is about 0.358; the simulated concentration is about 0.367.
+They need not be identical: the sensor and process are noisy. The covariance
+array expresses the filter's uncertainty under its local approximation.
+``ekf.smooth(Z)`` can also refine this sequence using later observations.
+
+Unscented Kalman filter: carry a small cloud through the curve
+--------------------------------------------------------------
+
+1. Represent uncertainty with sigma points
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The EKF uses a slope to describe a small neighborhood. The unscented Kalman
+filter, or UKF, takes another route. It selects a small set of representative
+states, called sigma points, and sends each through the actual nonlinear
+function. Weighted averages then describe the transformed mean and covariance.
+
+Keep the same ``f``, ``h``, observations, and noise arrays from the EKF section.
+Only the method for carrying uncertainty through the model changes.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # unscented imports
+   :end-before: # unscented transform
+
+Expected output:
+
+.. code-block:: text
+
+   [0.8, 1.0, 0.6]
+
+The points lie at our mean, 0.8, and on either side of it. Their positions and
+weights together represent the initial variance of 0.04. A state of dimension
+``n`` uses ``2*n + 1`` points with this generator.
+
+We explicitly choose ``beta=2`` for a Gaussian state distribution and ``kappa=0``
+for this illustration. These settings are configurable. The library's default
+point configuration instead matches pykalman's additive UKF; see
+:doc:`kalmankit.unscented` for those defaults and their meaning.
+
+2. Watch what the nonlinear function does to the cloud
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # unscented transform
+   :end-before: # unscented filtering
+
+Expected output:
+
+.. code-block:: text
+
+   [0.768, 0.95, 0.582]
+   0.766
+
+Applying ``f`` to the mean alone gives 0.768. Combining the transformed points
+gives a mean of 0.766. The difference is small, but it reveals the idea: passing
+an uncertain quantity through a curve is not the same as passing its mean
+through that curve. The unscented transform also calculates the covariance;
+we leave that second result unused in this small demonstration.
+
+3. Filter without supplying derivatives
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The UKF needs ``f`` and ``h``, but no Jacobian callbacks. Give it the same
+initial state and noise arrays so that it estimates the same experiment.
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # unscented filtering
+   :end-before: # unscented smoothing
+
+Expected output:
+
+.. code-block:: text
+
+   (30, 1) (30, 1, 1)
+   [0.358]
+
+The two nonlinear filters reach similar answers here. Their route to that
+answer differs: one uses local derivatives, and the other propagates a small
+cloud of states. The UKF evaluates model functions at several points, so
+avoiding Jacobians does not mean that each step is cheaper.
+
+4. Smooth the sequence
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. literalinclude:: ../../examples/quickstart.py
+   :language: python
+   :start-after: # unscented smoothing
+   :end-before: # end quickstart
+
+Expected output:
+
+.. code-block:: text
+
+   [0.358]
+
+As before, the last state is unchanged by smoothing. Earlier states can use
+information from later readings. All three filters return the same array
+shapes, so plotting means or extracting a standard deviation with
+``np.sqrt(covariances[:, 0, 0])`` follows the same pattern.
+
+These examples use finite observations and ordinary vector states. The UKF
+models additive noise, as in the equations above. Its numerical requirements
+and the prediction, correction, and smoothing equations are described in
+:doc:`kalmankit.unscented`.

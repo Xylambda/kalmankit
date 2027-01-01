@@ -7,4 +7,5 @@ API reference
 
    kalmankit.standard
    kalmankit.extended
+   kalmankit.unscented
    kalmankit.utils

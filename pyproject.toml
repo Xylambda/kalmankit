@@ -57,8 +57,8 @@ dev = [
   "black",
   "build",
   "check-manifest",
-  "flake8",
-  "isort",
+  "ruff",
+  "unref; python_version >= '3.11'",
   "pykalman>=0.10; python_version >= '3.9'",
   "pykalman==0.9.7; python_version < '3.9'",
   "pytest",
@@ -106,6 +106,18 @@ omit = [
 
 [tool.black]
 target-version = ["py38"]
+line-length = 79
+extend-exclude = "src/kalmankit/_version\\.py"
 
-[tool.isort]
-profile = "black"
+[tool.ruff]
+target-version = "py38"
+line-length = 79
+extend-exclude = ["versioneer.py", "src/kalmankit/_version.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W"]
+
+[tool.unref]
+python = ".venv"
+cache-dir = ".cache/unref"
+exclude = ["versioneer.py", "src/kalmankit/_version.py"]

@@ -1,8 +1,9 @@
 # Agent guide
 
 kalmankit is a small NumPy library for multidimensional Kalman filtering.
-It provides a standard Kalman filter for linear systems and an extended
-Kalman filter (EKF) for nonlinear systems. Both provide Rauch–Tung–Striebel
+It provides a standard Kalman filter for linear systems, an extended
+Kalman filter (EKF), and an additive unscented Kalman filter (UKF) for nonlinear
+systems. All three provide Rauch–Tung–Striebel
 (RTS) smoothing, which refines estimates using later observations.
 The EKF uses functions and Jacobians supplied by the caller. A Jacobian is
 the matrix of a function's first derivatives.
@@ -13,12 +14,13 @@ the matrix of a function's first derivatives.
 | --- | --- |
 | `src/kalmankit/standard.py` | `KalmanFilter`: predict, update, filter, and RTS smoother |
 | `src/kalmankit/extended.py` | `ExtendedKalmanFilter` and extended RTS smoother |
+| `src/kalmankit/unscented.py` | Sigma points, unscented transform, UKF, and RTS smoother |
 | `src/kalmankit/utils.py` | Helpers for optional control arrays |
 | `tests/` | Formula checks, filter and smoother checks, reference comparisons |
 | `examples/` | Moving average, market beta, pendulum, and smoothing examples |
 | `docs/source/` | Sphinx documentation and API pages; Furo theme |
 | `pyproject.toml` | Package metadata, dependencies, extras, and tool settings |
-| `tox.ini`, `.flake8` | Test environments, lint, manifest, and build checks |
+| `tox.ini` | Test environments, lint, manifest, and build checks |
 | `.github/workflows/` | Continuous integration and release workflows |
 | `CHANGELOG.md` | Release history |
 | `versioneer.py`, `src/kalmankit/_version.py` | Versioneer support; avoid manual edits |
@@ -30,8 +32,8 @@ the matrix of a function's first derivatives.
 - Update the changelog for meaningful code, API, dependency, or test changes.
 - Write the project name as `kalmankit` in prose and labels. Keep public Python
   identifiers unchanged.
-- Keep the library focused. Parameter learning, unscented filters, and
-  covariance factorization variants are outside the current API. Add features
+- Keep the library focused. Parameter learning, non-additive unscented noise,
+  and covariance factorization variants are outside the current API. Add features
   and dependencies only when the task calls for them.
 - Write short sentences with familiar words. Explain necessary technical terms.
   Teach with small examples. Keep internal details out of the README; explain
@@ -46,8 +48,11 @@ the matrix of a function's first derivatives.
 
 ## Environment and dependencies
 
-- Create and populate the local environment with `uv sync --all-extras --locked`,
+- Create the development environment with
+  `uv sync --all-extras --locked --python 3.12`,
   then activate it with `source .venv/bin/activate`. Install uv first if needed.
+  Development checks require Python 3.11 or newer because unref requires it;
+  this does not change the library's supported Python versions.
 - Run all project commands through `uv run --no-sync <command>` so they always
   use this repository's `.venv`, even when the shell is not activated.
   Run `uv sync --all-extras --locked` after pulling dependency changes.
@@ -65,8 +70,13 @@ the matrix of a function's first derivatives.
 
 ## Code and numerical conventions
 
-- Keep the smallest clear implementation. Remove unused code, duplicate paths,
+- Code is a liability. After correctness, simplicity is the first rule.
+  Keep the smallest clear implementation. Remove unused code, duplicate paths,
   needless state, and unnecessary layers within the requested scope.
+- Separate conceptual code blocks with blank lines. For example, keep array
+  allocation and initial conditions apart from resetting history or bookkeeping.
+- Keep private helpers in their owning filter module when only that module
+  uses them. Move helpers to `utils.py` when multiple modules need them.
 - Use idiomatic Python and NumPy operations. Give functions one job. Split long
   functions when the pieces have clear roles. Keep inheritance shallow.
 - Add types to signatures, stored state, and useful intermediate values.
@@ -89,6 +99,11 @@ the matrix of a function's first derivatives.
   is explicitly requested.
 - Preserve EKF callback contracts: `f(x, u)`, `h(x)`, `jacobian_A(x, u)`, and
   `jacobian_H(x)`. Jacobians come from the caller.
+- Keep one module per filter type. UKF sigma points and the transform live in
+  `unscented.py`. UKF callbacks use the same `f(x, u)` and `h(x)` contracts;
+  missing controls are passed as `None`. Defaults match pykalman's additive
+  UKF. Do not silently add angle wrapping, covariance jitter, or non-additive
+  noise. Regenerate observation sigma points after adding process noise.
 - Use covariance prediction `A @ P @ A.T + Q`. Prefer linear solves to explicit
   matrix inverses. Explain numerical tradeoffs before changing singular-matrix
   behavior or adding a pseudoinverse fallback.
@@ -99,6 +114,8 @@ the matrix of a function's first derivatives.
   inputs. Describe actual behavior rather than promising unsupported cases.
 - Use NumPy-style docstrings. Describe parameters, returns, relevant errors,
   array shapes, and time conventions. Keep explanations short.
+- Document private helpers too. A one-line summary is not a complete docstring
+  for a helper that accepts inputs, returns values, or validates data.
 - Explain math with `.. math::` and `:math:` in raw docstrings. Define symbols.
   Put each explanation beside its owner rather than repeating it in wrappers.
 - Start comments with lowercase text. Explain intent, not obvious expressions.
@@ -121,9 +138,13 @@ the matrix of a function's first derivatives.
 - Reference comparisons must align initial conditions and transition indexing.
   Where relevant, check multidimensional states and observations, non-diagonal
   covariances, time-varying matrices, controls, and the EKF's linear limit.
-- Format changed Python paths with `uv run --no-sync black -l 88 <paths>` and check imports
-  with `uv run --no-sync isort --check-only <paths>`. Run `uv run --no-sync flake8 src tests examples`, matching
-  the lint environment in `tox.ini`. Ruff and unref are not configured here.
+- After every change, run `uv run --no-sync black -l 79 src`,
+  `uv run --no-sync ruff check src tests examples`, and
+  `uv run --no-sync unref check`. These checks are mandatory, including after
+  documentation changes. Tool settings live in `pyproject.toml`.
+- Review every unref finding before deleting code. Public methods can have
+  callers outside the repository. Keep any necessary exceptions narrow and
+  document the external use; do not suppress a whole rule to pass a check.
 - Rebuild HTML after documentation, theme, or documented API changes:
   `uv run --no-sync sphinx-build -W -b html docs/source docs/build/html`. Keep the Furo theme.
   Check affected examples and equation rendering. Never commit generated HTML.

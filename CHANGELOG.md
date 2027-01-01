@@ -32,11 +32,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added scaled sigma points, the unscented transform, and additive unscented
+  Kalman filtering and RTS smoothing in `kalmankit.unscented`.
+- Added strict pykalman comparisons for nonlinear filtering and smoothing,
+  independent moment and linear-limit checks, and invalid-input regressions.
+- Added an unscented pendulum example and API guide.
+
 - Added reproducible filtering benchmarks across state dimensions and sequence
   lengths, with raw timings, vector plots, and a documentation page.
 - Added a benchmark extra for Matplotlib, pykalman, and thread control.
 
 ### Changed
+
+- Standardized source formatting on Black at 79 columns. Added Ruff and unref
+  to development dependencies and checks, with settings in `pyproject.toml`.
+- Replaced the quickstart with runnable, seeded tutorials for standard,
+  extended, and unscented filtering, including expected results.
+
+- Shared the RTS backward correction across all three smoothers and simplified
+  their initialization and prediction paths without changing default returns.
+- Added a keyword-only `return_cross_covariance` option to unscented prediction
+  so smoothing can call `predict` directly while filtering keeps two outputs.
+- Documented the unscented prediction and update equations and private
+  validation helpers. Added conceptual spacing and simplicity rules to the
+  agent guide.
+
+- Reject incompatible batch time lengths and invalid observation shapes before
+  standard and extended filtering can silently truncate a sequence. Empty
+  smoothing now raises a clear error.
 
 - Standardized development, documentation, and CI commands on uv environments
   and committed a dependency lockfile.

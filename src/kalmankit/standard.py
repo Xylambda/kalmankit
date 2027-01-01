@@ -4,7 +4,12 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from kalmankit.utils import check_none_and_broadcast, is_nan_all
+from kalmankit.utils import (
+    _smooth_update,
+    _validate_batch_inputs,
+    check_none_and_broadcast,
+    is_nan_all,
+)
 
 __all__ = ["KalmanFilter"]
 
@@ -274,7 +279,16 @@ class KalmanFilter:
         errors : list of numpy.ndarray
             A posteriori estimate error covariances for each time step
             :math:`k`.
+
+        Raises
+        ------
+        ValueError
+            If observations have invalid dimensions or nonfinite values, or
+            model and control sequences have different time lengths.
         """
+        _validate_batch_inputs(
+            Z, U, A=self.A, H=self.H, B=self.B, Q=self.Q, R=self.R
+        )
         # mean and covariance array allocation
         states = np.zeros((len(Z), self.state_size))
         errors = np.zeros((len(Z), self.state_size, self.state_size))
@@ -318,18 +332,20 @@ class KalmanFilter:
     ) -> Tuple[np.ndarray, np.ndarray]:
         r"""Rauch-Tung-Striebel (RTS) smoother.
 
-        The smoothing process refines the estimates in the light of new data.
-        Formally, for each time step :math:`k`, the smoothing process can be
-        described as
+        The forward pass calls :meth:`filter`. Each backward step calls
+        :meth:`predict` for the transition into observation ``k+1`` and then
+        applies the shared RTS correction in
+        :func:`kalmankit.utils._smooth_update`.
+
+        For filtered covariance :math:`P_k`, the cross covariance is
 
         .. math::
 
-            x_{k+1}^{-} = A_{k} x_{k} \\
-            P_{k+1}^{-} = A_{k} P_{k} A_{k}^{T} + Q_{k} \\
-            G_{k} = P_{k} A_{k}^{T} \left( P_{k+1}^{-} \right)^{-1} \\
-            x_{k}^{s} = x_{k}+G_{k} \left( m_{k+1}^{s} - m_{k+1}^{-} \right) \\
-            P_{k}^{s} = P_{k} + G_{k} \left( P_{k+1}^{s} - P_{k+1}^{-}
-            \right) G_{k}^{T}
+            C_k = P_k A_{k+1}^{T}.
+
+        Arrays are indexed by the destination observation, so prediction uses
+        ``A[k+1]``, ``B[k+1]``, ``Q[k+1]``, and ``U[k+1]``. Optional controls
+        are handled by :meth:`predict`.
 
         Parameters
         ----------
@@ -340,50 +356,43 @@ class KalmanFilter:
 
         Returns
         -------
-        xk_smooth : list of numpy.ndarray
+        xk_smooth : numpy.ndarray
             Smoothed means for each time step :math:`k`.
-        Pk_smooth : list of numpy.ndarray
+        Pk_smooth : numpy.ndarray
             Smoothed error covariances for each time step :math:`k`.
+
+        Raises
+        ------
+        ValueError
+            If observations are empty or batch filtering inputs are invalid.
         """
-        # filtering process to get posteriors
+        if len(Z) == 0:
+            raise ValueError("smoothing requires at least one observation")
+
         x_est, P_est = self.filter(Z=Z, U=U)
+        xk_smooth, Pk_smooth = x_est.copy(), P_est.copy()
 
-        # mean and covariance array allocation
-        xk_smooth = np.zeros((len(Z), self.state_size))
-        Pk_smooth = np.zeros((len(Z), self.state_size, self.state_size))
-
-        # smooth initialization
-        xk_smooth[-1] = x_est[-1]
-        Pk_smooth[-1] = P_est[-1]
-
-        # to avoid the filter failing
         U = check_none_and_broadcast(U, Z)
-        A = self.A
-        B = self.B
-        Q = self.Q
 
-        predict_func = self.predict
-
-        n_obs = len(Z)
-        for k in range(n_obs - 2, -1, -1):
-            # select appropiate parameters for each time step
-            Ak = A[k + 1]
-            Qk = Q[k + 1]
-            Bk = B[k + 1]
-            uk = U[k + 1]
-            Pk = P_est[k]
-            xk = x_est[k]
-
-            # predicted mean and covariance
-            xk_ahead, Pk_ahead = predict_func(
-                Ak=Ak, xk=xk, Bk=Bk, uk=uk, Pk=Pk, Qk=Qk
+        for k in range(len(Z) - 2, -1, -1):
+            Ak = self.A[k + 1]
+            xk_prior, Pk_prior = self.predict(
+                Ak=Ak,
+                xk=x_est[k],
+                Bk=self.B[k + 1],
+                uk=U[k + 1],
+                Pk=P_est[k],
+                Qk=self.Q[k + 1],
             )
 
-            # smooth (like butter) process
-            Kk = np.linalg.solve(Pk_ahead.T, (Pk @ Ak.T).T).T
-            xk_smooth[k] = x_est[k] + Kk @ (xk_smooth[k + 1] - xk_ahead)
-            Pk_smooth[k] = P_est[k] + Kk @ (
-                (Pk_smooth[k + 1] - Pk_ahead) @ Kk.T
+            xk_smooth[k], Pk_smooth[k] = _smooth_update(
+                x_est[k],
+                P_est[k],
+                xk_prior,
+                Pk_prior,
+                xk_smooth[k + 1],
+                Pk_smooth[k + 1],
+                P_est[k] @ Ak.T,
             )
 
         return xk_smooth, Pk_smooth
