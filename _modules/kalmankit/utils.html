@@ -4,8 +4,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>kalmankit.utils - kalmankit 1.7.10+1.g026328d documentation</title>
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>kalmankit.utils - kalmankit 2.0.0+2.gc1c37a7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -160,7 +160,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">kalmankit 1.7.10+1.g026328d documentation</div></a>
+      <a href="../../index.html"><div class="brand">kalmankit 2.0.0+2.gc1c37a7 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -181,7 +181,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">kalmankit 1.7.10+1.g026328d documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.0+2.gc1c37a7 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -231,15 +231,15 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for kalmankit.utils</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""</span>
 <span class="sd">Convenience and utility functions for the library</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;check_none_and_broadcast&quot;</span><span class="p">,</span> <span class="s2">&quot;is_nan_all&quot;</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"check_none_and_broadcast"</span><span class="p">,</span> <span class="s2">"is_nan_all"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="check_none_and_broadcast">
@@ -247,23 +247,23 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">check_none_and_broadcast</span><span class="p">(</span>
     <span class="n">arr</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">broad_to</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Helper function.</span>
+<span class="w">    </span><span class="sd">"""Helper function.</span>
 
-<span class="sd">    Check wether &quot;arr&quot; is None and generate a new array with shape equal to</span>
-<span class="sd">    &quot;broad_to&quot; shape of np.nan values.</span>
+<span class="sd">    Check wether "arr" is None and generate a new array with shape equal to</span>
+<span class="sd">    "broad_to" shape of np.nan values.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arr : numpy.ndarray</span>
 <span class="sd">        Array to check if is None.</span>
 <span class="sd">    broad_to : numpy.ndarry</span>
-<span class="sd">        Array whose shape will be mimicked if &quot;arr&quot; is None.</span>
+<span class="sd">        Array whose shape will be mimicked if "arr" is None.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    arr : np.ndarray</span>
 <span class="sd">        Array with np.nan values or original array if is not None.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">broad_to</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
 
@@ -274,7 +274,7 @@
 <div class="viewcode-block" id="is_nan_all">
 <a class="viewcode-back" href="../../kalmankit.utils.html#kalmankit.utils.is_nan_all">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">is_nan_all</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check if all elements of the given array are nan.</span>
+<span class="w">    </span><span class="sd">"""Check if all elements of the given array are nan.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -285,7 +285,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    bool</span>
 <span class="sd">        Whether all elements are nan (True) or not (False).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span></div>
 
 </pre></div>
@@ -320,7 +320,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9f7fbb5d"></script>
+</div><script src="../../_static/documentation_options.js?v=060c1bfa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

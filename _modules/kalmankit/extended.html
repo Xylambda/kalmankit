@@ -4,8 +4,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
-    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>kalmankit.extended - kalmankit 1.7.10+1.g026328d documentation</title>
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>kalmankit.extended - kalmankit 2.0.0+2.gc1c37a7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -160,7 +160,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">kalmankit 1.7.10+1.g026328d documentation</div></a>
+      <a href="../../index.html"><div class="brand">kalmankit 2.0.0+2.gc1c37a7 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -181,7 +181,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">kalmankit 1.7.10+1.g026328d documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.0+2.gc1c37a7 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -231,7 +231,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for kalmankit.extended</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Implementation of the extended Kalman filter algorithm&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Implementation of the extended Kalman filter algorithm"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
@@ -239,13 +239,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">kalmankit.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_none_and_broadcast</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;ExtendedKalmanFilter&quot;</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ExtendedKalmanFilter"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="ExtendedKalmanFilter">
 <a class="viewcode-back" href="../../kalmankit.extended.html#kalmankit.ExtendedKalmanFilter">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExtendedKalmanFilter</span><span class="p">:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Extended Kalman filter algorithm.</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Extended Kalman filter algorithm.</span>
 
 <span class="sd">    The Extended Kalman Filter uses a form of feedback-control loop of two</span>
 <span class="sd">    stages to model dynamic non-linear systems of the form:</span>
@@ -321,7 +321,8 @@
 <span class="sd">        Identity matrix :math:`(n x n)`. This attribute is not accessible by</span>
 <span class="sd">        the user.</span>
 <span class="sd">    kalman_gains : list of numpy.ndarray</span>
-<span class="sd">        The list of computed Kalman gains.</span>
+<span class="sd">        Kalman gains from the latest filtering pass, including a pass</span>
+<span class="sd">        run by ``smooth``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -349,7 +350,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    Please, take your time to ensure the matrices shapes are correct or the</span>
 <span class="sd">    filter will not work properly.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -372,7 +373,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">R</span> <span class="o">=</span> <span class="n">R</span>
 
         <span class="c1"># attributes</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">xk</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># usually called &#39;n&#39;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">xk</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># usually called 'n'</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__I</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">identity</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">kalman_gains</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -381,7 +382,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">xk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">uk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Pk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Qk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Predicts states and covariances.</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Predicts states and covariances.</span>
 
 <span class="sd">        Predict step of the Kalman filter. Computes the prior values of state</span>
 <span class="sd">        and covariance using the previous timestep (if any).</span>
@@ -411,7 +412,7 @@
 <span class="sd">            Prior value of state mean.</span>
 <span class="sd">        Pk_prior : numpy.ndarray</span>
 <span class="sd">            Prior value of state covariance.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># jacobian of f with respect to x evaluated at xk</span>
         <span class="n">Ak</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian_A</span><span class="p">(</span><span class="n">xk</span><span class="p">,</span> <span class="n">uk</span><span class="p">)</span>
 
@@ -429,7 +430,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">xk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Pk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">zk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Rk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Updates states and covariances.</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Updates states and covariances.</span>
 
 <span class="sd">        Update step of the Kalman filter. That is, the filter combines the</span>
 <span class="sd">        predictions with the observed variable :math:`Z` at time :math:`k`.</span>
@@ -466,7 +467,7 @@
 <span class="sd">        The original formula to compute the Kalman gain would be implemented as</span>
 <span class="sd">        `Kk = Pk @ (Hk.T @ np.linalg.pinv(Sk))`. Instead, a linear matrix is</span>
 <span class="sd">        solved due to being a more efficient and precise way.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># jacobian of h with respect to x evaluated at xk</span>
         <span class="n">Hk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian_H</span><span class="p">(</span><span class="n">xk</span><span class="p">)</span>
 
@@ -491,7 +492,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">Z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">U</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run filter over Z and U.</span>
+<span class="w">        </span><span class="sd">"""Run filter over Z and U.</span>
 
 <span class="sd">        Applies the filtering process over :math:`Z` and :math:`U` and returns</span>
 <span class="sd">        all errors and covariances. That is: given :math:`Z` and :math:`U`,</span>
@@ -512,7 +513,7 @@
 <span class="sd">        errors : list of numpy.ndarray</span>
 <span class="sd">            A posteriori estimate error covariances for each time step</span>
 <span class="sd">            :math:`k`.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># mean and covariance array allocation</span>
         <span class="n">states</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
         <span class="n">errors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">Z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_size</span><span class="p">))</span>
@@ -525,6 +526,9 @@
         <span class="n">U</span> <span class="o">=</span> <span class="n">check_none_and_broadcast</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">Z</span><span class="p">)</span>
         <span class="n">predict_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span>
         <span class="n">update_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">update</span>
+
+        <span class="c1"># Each pass starts from the initial state and has its own gain history.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kalman_gains</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># feedback-control loop</span>
         <span class="n">_iterable</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Q</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">)</span>
@@ -552,7 +556,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">smooth</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">Z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">U</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Extended Rauch-Tung-Striebel (RTS) smoother.</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Extended Rauch-Tung-Striebel (RTS) smoother.</span>
 
 <span class="sd">        The smoothing process refines the estimates in the light of new data.</span>
 <span class="sd">        Formally, for each time step :math:`k`, the extended smoothing process</span>
@@ -585,7 +589,7 @@
 <span class="sd">            Smoothed means for each time step :math:`k`.</span>
 <span class="sd">        Pk_smooth : list of numpy.ndarray</span>
 <span class="sd">            Smoothed error covariances for each time step :math:`k`.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># filtering process to get posteriors</span>
         <span class="n">x_est</span><span class="p">,</span> <span class="n">P_est</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">Z</span><span class="o">=</span><span class="n">Z</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="n">U</span><span class="p">)</span>
 
@@ -657,7 +661,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9f7fbb5d"></script>
+</div><script src="../../_static/documentation_options.js?v=060c1bfa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
