@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Quick Start" href="quickstart.html"><link rel="prev" title="Kalman Kit" href="index.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Quick Start" href="quickstart.html"><link rel="prev" title="kalmankit" href="index.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Installation - kalmankit 2.0.0+2.gc1c37a7 documentation</title>
+        <title>Installation - kalmankit 2.0.1+6.g4146ce4 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.0+2.gc1c37a7 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.0+2.gc1c37a7 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -194,9 +194,11 @@
 <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/kalmankit.standard.html">kalmankit.standard</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/kalmankit.extended.html">kalmankit.extended</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
 </ul>
@@ -239,37 +241,47 @@
         <article role="main" id="furo-main-content">
           <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<section id="standard-installation">
-<h2>Standard installation<a class="headerlink" href="#standard-installation" title="Link to this heading">¶</a></h2>
-<p>The easiest way to install <cite>kalmankit</cite> is through pip:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>kalmankit
+<section id="using-the-library">
+<h2>Using the library<a class="headerlink" href="#using-the-library" title="Link to this heading">¶</a></h2>
+<p>Install <a class="reference external" href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>,
+then create and activate a local environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span>.venv/bin/python<span class="w"> </span>kalmankit
 </pre></div>
 </div>
 </section>
 <section id="developer-installation">
 <h2>Developer installation<a class="headerlink" href="#developer-installation" title="Link to this heading">¶</a></h2>
-<p>If you intend to use the library as a developer, you should clone the
-repository and then install the library as an editable with the development
-extra:</p>
+<p>Clone the repository and install all optional dependencies from its lockfile:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Xylambda/kalmankit.git
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">"kalmankit/.[dev]"</span>
+<span class="nb">cd</span><span class="w"> </span>kalmankit
+uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--locked
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 </pre></div>
 </div>
-<p>Optional dependency groups are also available for narrower workflows:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[test]"</span>
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[docs]"</span>
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[examples]"</span>
+<p>Run commands from the repository root. <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--no-sync</span></code> selects the local
+<code class="docutils literal notranslate"><span class="pre">.venv</span></code> even when the shell is not activated. Activate it in each new shell
+when running Python directly. After pulling dependency changes, run
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--all-extras</span> <span class="pre">--locked</span></code> again.</p>
+<p>For a narrower environment, select the extra you need instead of all extras:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>docs
+uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>examples
+uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>benchmark
 </pre></div>
 </div>
+<p>Each sync replaces the selected optional dependencies. Use <code class="docutils literal notranslate"><span class="pre">--all-extras</span></code>
+when working across tests, documentation, examples, and benchmarks.</p>
 </section>
-<section id="running-tests">
-<h2>Running tests<a class="headerlink" href="#running-tests" title="Link to this heading">¶</a></h2>
-<p>The library makes use of <cite>pytest</cite> to develop the testing framework. Any
-combination of commands that use the aforementioned library can be used. For
-example:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-vv<span class="w"> </span>tests<span class="w"> </span>--color<span class="o">=</span>yes
+<section id="running-checks">
+<h2>Running checks<a class="headerlink" href="#running-checks" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-v<span class="w"> </span>tests
+uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>flake8<span class="w"> </span>src<span class="w"> </span>tests<span class="w"> </span>examples<span class="w"> </span>benchmarks
+uv<span class="w"> </span>run<span class="w"> </span>--no-sync<span class="w"> </span>sphinx-build<span class="w"> </span>-W<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>docs/source<span class="w"> </span>docs/build/html
 </pre></div>
 </div>
+<p>See <a class="reference internal" href="benchmarks.html"><span class="doc">Filtering benchmarks</span></a> for the shared filtering workload and its measurements.</p>
 </section>
 </section>
 
@@ -329,9 +341,9 @@ example:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Installation</a><ul>
-<li><a class="reference internal" href="#standard-installation">Standard installation</a></li>
+<li><a class="reference internal" href="#using-the-library">Using the library</a></li>
 <li><a class="reference internal" href="#developer-installation">Developer installation</a></li>
-<li><a class="reference internal" href="#running-tests">Running tests</a></li>
+<li><a class="reference internal" href="#running-checks">Running checks</a></li>
 </ul>
 </li>
 </ul>
@@ -343,7 +355,7 @@ example:</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=060c1bfa"></script>
+</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

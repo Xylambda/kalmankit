@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="kalmankit.utils module" href="kalmankit.utils.html"><link rel="prev" title="kalmankit.standard module" href="kalmankit.standard.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.extended module - kalmankit 2.0.0+2.gc1c37a7 documentation</title>
+        <title>kalmankit.extended module - kalmankit 2.0.1+6.g4146ce4 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">kalmankit 2.0.0+2.gc1c37a7 documentation</div></a>
+      <a href="index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.0+2.gc1c37a7 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -191,12 +191,14 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
-<ul>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/kalmankit.standard.html">kalmankit.standard</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/kalmankit.extended.html">kalmankit.extended</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Filtering benchmarks</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.standard.html">kalmankit.standard module</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +283,7 @@ P_k = (I - K_k H) P_{k}^{-}\end{split}\]</div>
 guarantee an optimal estimation unless the system is linear and the noises
 are drawn from a normal distribution, which will cause the Extended Kalman
 Filter to behave as a standard Kalman Filter.</p>
+<p>See <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#id6" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, <a class="footnote-reference brackets" href="#id7" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, and <a class="footnote-reference brackets" href="#id8" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> for background and notation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -348,23 +351,23 @@ run by <code class="docutils literal notranslate"><span class="pre">smooth</span
 </dl>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id1" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id5" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
 <p>Matlab - Understanding Kalman Filters:
 <a class="reference external" href="https://www.youtube.com/playlist?list=PLn8PRpmsu08pzi6EMiYnR-076Mh-q3tWr">https://www.youtube.com/playlist?list=PLn8PRpmsu08pzi6EMiYnR-076Mh-q3tWr</a></p>
 </aside>
-<aside class="footnote brackets" id="id2" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id6" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
 <p>Greg Welch, Gary Bishop - An Introduction to the Kalman Filter:
 <a class="reference external" href="https://www.cs.unc.edu/~welch/media/pdf/kalman_intro.pdf">https://www.cs.unc.edu/~welch/media/pdf/kalman_intro.pdf</a></p>
 </aside>
-<aside class="footnote brackets" id="id3" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id7" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
 <p>Tucker McClure - How Kalman Filters Work, Part 1.
 <a class="reference external" href="http://www.anuncommonlab.com/articles/how-kalman-filters-work/">http://www.anuncommonlab.com/articles/how-kalman-filters-work/</a></p>
 </aside>
-<aside class="footnote brackets" id="id4" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id8" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
 <p>Matthew B. Rhudy, Roger A. Salguero and Keaton Holappa - A Kalman
 Filtering Tutorial for Undergraduate students.
 <a class="reference external" href="https://aircconline.com/ijcses/V8N1/8117ijcses01.pdf">https://aircconline.com/ijcses/V8N1/8117ijcses01.pdf</a></p>
@@ -516,8 +519,26 @@ solved due to being a more efficient and precise way.</p>
       <footer>
         
         <div class="related-pages">
-          
-          
+          <a class="next-page" href="kalmankit.utils.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">kalmankit.utils module</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="kalmankit.standard.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">kalmankit.standard module</div>
+                
+              </div>
+            </a>
         </div>
         <div class="bottom-of-page">
           <div class="left-details">
@@ -570,7 +591,7 @@ solved due to being a more efficient and precise way.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=060c1bfa"></script>
+</div><script src="_static/documentation_options.js?v=8a9a1a75"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

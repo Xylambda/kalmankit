@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>kalmankit.standard - kalmankit 2.0.0+2.gc1c37a7 documentation</title>
+        <title>kalmankit.standard - kalmankit 2.0.1+6.g4146ce4 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -160,7 +160,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">kalmankit 2.0.0+2.gc1c37a7 documentation</div></a>
+      <a href="../../index.html"><div class="brand">kalmankit 2.0.1+6.g4146ce4 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -181,7 +181,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">kalmankit 2.0.0+2.gc1c37a7 documentation</span>
+  <span class="sidebar-brand-text">kalmankit 2.0.1+6.g4146ce4 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -193,9 +193,11 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Filtering benchmarks</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/kalmankit.standard.html">kalmankit.standard</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../_autosummary/kalmankit.extended.html">kalmankit.extended</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kalmankit.standard.html">kalmankit.standard module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kalmankit.extended.html">kalmankit.extended module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kalmankit.utils.html">kalmankit.utils module</a></li>
 </ul>
 </li>
 </ul>
@@ -243,7 +245,7 @@
 
 
 <div class="viewcode-block" id="KalmanFilter">
-<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.KalmanFilter">[docs]</a>
+<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.standard.KalmanFilter">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">KalmanFilter</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Standard Kalman filter algorithm.</span>
 
@@ -275,7 +277,7 @@
 <span class="sd">        \hat{x}_{k} = \hat{x}_{k}^{-} + K_k (z_k - H_{k} \hat{x}_{k}^{-}) \\</span>
 <span class="sd">        P_k = (I - K_k H) P_{k}^{-}</span>
 
-<span class="sd">    See 2nd and 3rd references to understand notation.</span>
+<span class="sd">    See [1]_, [2]_, [3]_, [4]_, and [5]_ for background and notation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -366,7 +368,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">kalman_gains</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
 <div class="viewcode-block" id="KalmanFilter.predict">
-<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.KalmanFilter.predict">[docs]</a>
+<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.standard.KalmanFilter.predict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">Ak</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -426,7 +428,7 @@
 
 
 <div class="viewcode-block" id="KalmanFilter.update">
-<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.KalmanFilter.update">[docs]</a>
+<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.standard.KalmanFilter.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">Hk</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -492,7 +494,7 @@
 
 
 <div class="viewcode-block" id="KalmanFilter.filter">
-<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.KalmanFilter.filter">[docs]</a>
+<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.standard.KalmanFilter.filter">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">Z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">U</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
@@ -558,7 +560,7 @@
 
 
 <div class="viewcode-block" id="KalmanFilter.smooth">
-<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.KalmanFilter.smooth">[docs]</a>
+<a class="viewcode-back" href="../../kalmankit.standard.html#kalmankit.standard.KalmanFilter.smooth">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">smooth</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">Z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">U</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
@@ -667,7 +669,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=060c1bfa"></script>
+</div><script src="../../_static/documentation_options.js?v=8a9a1a75"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
