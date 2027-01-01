@@ -43,8 +43,15 @@ examples = [
   "matplotlib",
 ]
 test = [
-  "pykalman-bardo",
+  "pykalman>=0.10; python_version >= '3.9'",
+  "pykalman==0.9.7; python_version < '3.9'",
   "pytest",
+]
+benchmark = [
+  "matplotlib",
+  "pykalman>=0.10; python_version >= '3.9'",
+  "pykalman==0.9.7; python_version < '3.9'",
+  "threadpoolctl",
 ]
 dev = [
   "black",
@@ -52,10 +59,14 @@ dev = [
   "check-manifest",
   "flake8",
   "isort",
-  "pykalman-bardo",
+  "pykalman>=0.10; python_version >= '3.9'",
+  "pykalman==0.9.7; python_version < '3.9'",
   "pytest",
   "tox",
   "twine",
+  "setuptools>=64",
+  "versioneer[toml]==0.26",
+  "wheel",
 ]
 
 [project.urls]

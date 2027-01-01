@@ -21,36 +21,67 @@ using the Jacobian matrix.
 
 
 ## Installation
-**Normal user**
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first.
+For a project that uses kalmankit:
+
 ```bash
-pip install kalmankit
+uv venv .venv
+source .venv/bin/activate
+uv pip install --python .venv/bin/python kalmankit
 ```
 
-**Developer**
+For development, clone the repository and install all optional dependencies:
+
 ```bash
 git clone https://github.com/Xylambda/kalmankit.git
-pip install -e "kalmankit/.[dev]"
+cd kalmankit
+uv sync --all-extras --locked
+source .venv/bin/activate
 ```
 
-## Tests
-To run tests you must install the library as a `developer`.
+The environment lives in `.venv`. Activate it in each new shell, or use the
+`uv run --no-sync` commands below, which select it automatically. After pulling
+dependency changes, run `uv sync --all-extras --locked` again. The lockfile
+records the dependency versions used by the project.
+
+## Tests and checks
+
+Run these commands from the repository root:
+
 ```bash
-cd kalmankit/
-pytest -v tests/
+uv run --no-sync python -m pytest -v tests
+uv run --no-sync flake8 src tests examples benchmarks
+uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 ```
 
 ## Usage
-The library provides 5 examples of usage:
-1. [Moving Average](examples/moving_average.py)
-2. [Market Beta estimation](examples/market_beta.py)
+
+The library provides five runnable examples:
+
+1. [Moving average](examples/moving_average.py)
+2. [Market beta estimation](examples/market_beta.py)
 3. [Pendulum estimation with EKF](examples/pendulum.py)
 4. [Standard RTS smoothing for constant-velocity tracking](examples/constant_velocity_smoothing.py)
 5. [Extended RTS smoothing for a nonlinear pendulum](examples/pendulum_smoothing.py)
 
-Install the `examples` extra to run the examples:
+The development setup includes their plotting dependencies. For example:
 
 ```bash
-pip install -e ".[examples]"
+uv run --no-sync python examples/constant_velocity_smoothing.py
+```
+
+## Benchmarks
+
+The [benchmark guide](https://xylambda.github.io/kalmankit/benchmarks.html)
+compares standard and extended filtering with pykalman on the same linear
+model. It shows runtime as state dimension and sequence length grow, with
+raw measurements and the full method in [the source page](docs/source/benchmarks.rst).
+Reproduce the figures and tables with:
+
+```bash
+uv run --no-sync python benchmarks/run.py
+uv run --no-sync sphinx-build -W -b html docs/source docs/build/html
 ```
 
 ## References

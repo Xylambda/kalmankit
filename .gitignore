@@ -12,6 +12,8 @@
 *.spec
 *~
 .Python
+.venv/
+.uv-cache/
 .cache
 .coverage
 .coverage.*

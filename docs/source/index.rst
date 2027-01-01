@@ -1,6 +1,6 @@
-Kalman Kit
-==========
-Welcome to `Kalmankit` library docs. This packages provides a multidimensional
+kalmankit
+=========
+Welcome to `kalmankit` library docs. This packages provides a multidimensional
 implementation of the standard and extended Kalman filter algorithms using
 NumPy.
 
@@ -16,6 +16,7 @@ of the signal's true state.
 
    install.rst
    quickstart.rst
+   benchmarks.rst
    api.rst
 
 
